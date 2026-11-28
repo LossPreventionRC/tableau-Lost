@@ -82,7 +82,7 @@ def obtener_mapa_con_reglas(id_sheet, nombre_hoja, col_criterio, col_valor):
             if llave in mapa:
                 mapa[llave] = "+1 Registro"
             else:
-                mapa[llave] = valor if valor else "null"
+                mapa[llave] = valor if valor else "R/I"
 
     return mapa
 
