@@ -56,7 +56,7 @@ def obtener_mapa_con_reglas(id_sheet, nombre_hoja, col_criterio, col_valor):
     """
     Mapea aplicando reglas de coincidencia:
     - 1 coincidencia con valor -> valor
-    - 1 coincidencia sin valor -> "null"
+    - 1 coincidencia sin valor -> "R/I"
     - >1 coincidencia -> "+1 Registro"
     """
     ext_ss = abrir_hoja_segura(id_sheet)
