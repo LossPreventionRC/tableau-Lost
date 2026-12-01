@@ -18,4 +18,4 @@ jobs:
         env:
           GCP_CREDS: ${{ secrets.GCP_CREDENTIALS }}
         run: printf '%s' "$GCP_CREDS" > credentials.json
-      - run: python datos_tableau_lost.py
+      - run: python datos_tableau_.py
