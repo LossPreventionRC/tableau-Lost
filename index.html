@@ -288,7 +288,7 @@
     .wms-chip button:hover { color: #EF4444; }
 
     /* =========================================================
-       FILTROS DESPLEGABLES SUPERIORES (9 COLUMNAS)
+       FILTROS DESPLEGABLES CON BUSCADOR Y CALENDARIO
        ========================================================= */
     .filters-bar {
       background: var(--bg-card);
@@ -309,6 +309,9 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .multi-btn {
@@ -334,13 +337,56 @@
       font-weight: 700;
     }
 
+    /* Estilo del selector tipo Calendario */
+    .date-filter-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0 6px 0 8px;
+      height: 33px;
+    }
+    .date-filter-wrap.has-selection {
+      border-color: var(--accent-yellow);
+      background: rgba(255, 230, 0, 0.08);
+    }
+    .date-filter-input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+      cursor: pointer;
+      color-scheme: dark;
+    }
+    .date-filter-wrap.has-selection .date-filter-input {
+      color: var(--accent-yellow);
+      font-weight: 700;
+    }
+    .btn-clear-date {
+      background: none;
+      border: none;
+      color: var(--accent-yellow);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+      display: none;
+    }
+    .date-filter-wrap.has-selection .btn-clear-date {
+      display: inline-block;
+    }
+
     .multi-menu {
       display: none;
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
-      min-width: 245px;
-      max-height: 280px;
+      min-width: 255px;
+      max-height: 310px;
       overflow-y: auto;
       background: #0F172A;
       border: 1px solid var(--accent-blue);
@@ -350,6 +396,29 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     }
     .multi-menu.open { display: block; }
+
+    /* Buscador interno dentro de cada menú desplegable */
+    .dropdown-search-box {
+      position: sticky;
+      top: 0;
+      background: #0F172A;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #1E293B;
+      z-index: 2;
+    }
+    .dropdown-search-input {
+      width: 100%;
+      background: #1E293B;
+      border: 1px solid #3B82F6;
+      border-radius: 6px;
+      padding: 6px 9px;
+      color: #FFFFFF;
+      font-size: 12px;
+      outline: none;
+    }
+    .dropdown-search-input::placeholder { color: #94A3B8; }
+    .dropdown-search-input:focus { border-color: var(--accent-yellow); }
 
     .multi-option {
       display: flex;
@@ -366,7 +435,12 @@
     .multi-option-left { display: flex; align-items: center; gap: 8px; }
     .multi-option input { accent-color: var(--accent-yellow); cursor: pointer; }
     .aging-usd-tag { font-size: 10.5px; color: #FBBF24; font-weight: 700; }
-    .count-tag { font-size: 10.5px; color: #6EE7B7; font-weight: 700; }
+    .no-results-msg {
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #94A3B8;
+    }
 
     .active-pills-bar {
       display: none;
@@ -802,17 +876,19 @@
       font-weight: 700;
       color: #CBD5E1;
     }
-    .prod-select {
+    .prod-date-input {
       background: #0B1120;
       color: #FFFFFF;
       border: 1.5px solid var(--accent-blue);
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: 700;
       outline: none;
       cursor: pointer;
+      color-scheme: dark;
     }
+    .prod-date-input:focus { border-color: var(--accent-yellow); }
 
     .email-preview-container {
       background: #FFFFFF;
@@ -967,7 +1043,7 @@
     <div id="wms-search-chips" class="search-chips-wrap"></div>
   </section>
 
-  <!-- MULTIFILTROS DESPLEGABLES SUPERIORES -->
+  <!-- MULTIFILTROS DESPLEGABLES CON BUSCADOR Y CALENDARIO -->
   <section class="filters-bar" id="filters-container"></section>
 
   <!-- ETIQUETAS DE FILTROS ACTIVOS -->
@@ -1285,23 +1361,24 @@
 </div>
 
 <!-- =========================================================
-     MODAL 3: PRODUCTIVIDAD / SEGUIMIENTOS POR DÍA (fechaValidacion)
+     MODAL 3: PRODUCTIVIDAD / SEGUIMIENTOS POR DÍA (CON CALENDARIO)
      ========================================================= -->
 <div id="modal-productividad" class="modal-backdrop" onclick="cerrarModalSiFondo(event, 'modal-productividad')">
   <div class="modal-card" style="max-width: 960px;">
     <div class="modal-header">
       <div>
         <h2>📅 Seguimientos Realizados por Día y Analista</h2>
-        <p>Consulta cuántos seguimientos se registraron por fecha (Fecha Validación) y quién los realizó</p>
+        <p>Selecciona un día en el calendario para ver cuántos seguimientos se registraron y quién los realizó</p>
       </div>
       <button class="btn-close-modal" onclick="cerrarModal('modal-productividad')">✕ Cerrar</button>
     </div>
 
     <div class="prod-controls">
-      <label for="select-fecha-validacion">Seleccionar Fecha de Seguimiento:</label>
-      <select id="select-fecha-validacion" class="prod-select" onchange="renderizarTablaProductividad()">
-        <option value="TODAS">Todas las fechas con seguimiento</option>
-      </select>
+      <label for="input-fecha-modal">Seleccionar Fecha en Calendario:</label>
+      <input type="date" id="input-fecha-modal" class="prod-date-input" onchange="renderizarTablaProductividad()">
+      <button type="button" class="btn-clear" style="padding:7px 12px; font-size:12px;" onclick="limpiarCalendarioModal()">
+        Ver todas las fechas
+      </button>
       <button type="button" class="btn-wms-buscar" style="padding:8px 14px; font-size:12px;" onclick="aplicarFiltroFechaDesdeModal()">
         🔍 Filtrar Dashboard con esta fecha
       </button>
@@ -1396,20 +1473,23 @@ const OPCIONES_RESPONSABLE = [
 ];
 
 const CONFIG_FILTROS = [
-  { campo: "semanaLost",        etiqueta: "Semana Lost" },
-  { campo: "hv",                etiqueta: "Categoría HV" },
-  { campo: "rango",             etiqueta: "Rango USD" },
-  { campo: "analisis",          etiqueta: "Análisis" },
-  { campo: "aging",             etiqueta: "Aging (Mayor $ USD)" },
-  { campo: "semanaPago",        etiqueta: "Semana Pago" },
-  { campo: "semanaSeguimiento", etiqueta: "Sem. Seguimiento" },
-  { campo: "fechaValidacion",   etiqueta: "Fecha Seguimiento" },
-  { campo: "seguimiento",       etiqueta: "Seguimiento" }
+  { campo: "semanaLost",        etiqueta: "Semana Lost",       tipo: "multi" },
+  { campo: "hv",                etiqueta: "Categoría HV",      tipo: "multi" },
+  { campo: "rango",             etiqueta: "Rango USD",         tipo: "multi" },
+  { campo: "analisis",          etiqueta: "Análisis",          tipo: "multi" },
+  { campo: "aging",             etiqueta: "Aging (Mayor $)",   tipo: "multi" },
+  { campo: "semanaPago",        etiqueta: "Semana Pago",       tipo: "multi" },
+  { campo: "semanaSeguimiento", etiqueta: "Sem. Seguimiento",  tipo: "multi" },
+  { campo: "fechaValidacion",   etiqueta: "Fecha Seguimiento", tipo: "date"  },
+  { campo: "seguimiento",       etiqueta: "Seguimiento",       tipo: "multi" }
 ];
 
 let rawRegistros = [];
 let registrosFiltrados = [];
 let busquedasWMS = [];
+
+// Guarda el texto escrito en el buscador interno de cada filtro desplegable
+const busquedasEnFiltros = {};
 
 const estadoFiltros = {
   semanaLost: new Set(),
@@ -1435,6 +1515,47 @@ Chart.defaults.font.family = "'Inter', sans-serif";
 Chart.defaults.font.size = 11;
 
 const fmtUSD = (val) => "$" + Number(val || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USD";
+
+/* =========================================================================
+   CONVERSIÓN Y NORMALIZACIÓN DE FECHAS (DD/MM/YYYY <-> YYYY-MM-DD)
+   ========================================================================= */
+function isoToDDMMYYYY(isoStr) {
+  if (!isoStr || !isoStr.includes("-")) return "";
+  const [y, m, d] = isoStr.split("-");
+  return `${d.padStart(2, "0")}/${m.padStart(2, "0")}/${y}`;
+}
+
+function ddmmyyyyToISO(ddmmStr) {
+  if (!ddmmStr || !ddmmStr.includes("/")) return "";
+  const parts = ddmmStr.split("/");
+  if (parts.length !== 3) return "";
+  return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+}
+
+function normalizarFechaStr(str) {
+  if (!str) return "";
+  const limpio = String(str).trim().split(" ")[0];
+  if (limpio.includes("/")) {
+    const p = limpio.split("/");
+    if (p.length === 3) {
+      return `${p[0].padStart(2, "0")}/${p[1].padStart(2, "0")}/${p[2]}`;
+    }
+  }
+  if (limpio.includes("-")) {
+    const p = limpio.split("-");
+    if (p.length === 3 && p[0].length === 4) {
+      return `${p[2].padStart(2, "0")}/${p[1].padStart(2, "0")}/${p[0]}`;
+    }
+  }
+  return limpio;
+}
+
+function parseFechaDDMMYYYY(str) {
+  if (!str) return 0;
+  const parts = str.split("/");
+  if (parts.length !== 3) return 0;
+  return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])).getTime() || 0;
+}
 
 /* =========================================================================
    ENLACES DINÁMICOS A WMS ADMINML
@@ -1529,13 +1650,6 @@ function obtenerFechaHoyDDMMYYYY() {
   return `${dd}/${mm}/${yyyy}`;
 }
 
-function parseFechaDDMMYYYY(str) {
-  if (!str) return 0;
-  const parts = str.split("/");
-  if (parts.length !== 3) return 0;
-  return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])).getTime() || 0;
-}
-
 function guardarAnalistaPreferido() {
   const val = document.getElementById("analista-activo").value;
   localStorage.setItem(ANALYST_STORAGE_KEY, val);
@@ -1572,7 +1686,7 @@ function hidratarRegistros(lista) {
         analisis,
         conciliacionGlobal: r[22] || "",
         rowNumber: Number(r[23]) || 0,
-        fechaValidacion: r[24] || "",
+        fechaValidacion: normalizarFechaStr(r[24] || ""),
         responsable: r[25] || "",
         fechaLT: r[26] || "",
         derivado: r[27] || "",
@@ -1666,97 +1780,159 @@ async function cargarDatos(forzarRefresh = false) {
 }
 
 /* =========================================================================
-   MULTIFILTROS (INCLUYENDO FECHA VALIDACIÓN Y AGING)
+   MULTIFILTROS CON BUSCADOR INTERNO + SELECTOR TIPO CALENDARIO
    ========================================================================= */
 function construirContenedoresMultifiltro() {
   const contenedor = document.getElementById("filters-container");
-  contenedor.innerHTML = CONFIG_FILTROS.map(f => `
-    <div class="filter-item">
-      <label>${f.etiqueta}</label>
-      <button type="button" class="multi-btn" id="btn-filter-${f.campo}" onclick="toggleMenuFiltro('${f.campo}')">
-        <span id="label-filter-${f.campo}">Todos</span>
-        <span>▾</span>
-      </button>
-      <div class="multi-menu" id="menu-filter-${f.campo}"></div>
-    </div>
-  `).join("");
+  contenedor.innerHTML = CONFIG_FILTROS.map(f => {
+    if (f.tipo === "date") {
+      return `
+        <div class="filter-item">
+          <label for="input-date-${f.campo}">${f.etiqueta}</label>
+          <div class="date-filter-wrap" id="wrap-date-${f.campo}">
+            <input
+              type="date"
+              id="input-date-${f.campo}"
+              class="date-filter-input"
+              onchange="seleccionarFechaCalendario('${f.campo}', this.value)"
+              title="Seleccionar día de seguimiento en el calendario"
+            >
+            <button type="button" class="btn-clear-date" onclick="limpiarFechaCalendario('${f.campo}')" title="Quitar fecha">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="filter-item">
+        <label>${f.etiqueta}</label>
+        <button type="button" class="multi-btn" id="btn-filter-${f.campo}" onclick="toggleMenuFiltro('${f.campo}')">
+          <span id="label-filter-${f.campo}">Todos</span>
+          <span>▾</span>
+        </button>
+        <div class="multi-menu" id="menu-filter-${f.campo}">
+          <div class="dropdown-search-box" onclick="event.stopPropagation()">
+            <input
+              type="text"
+              id="search-filter-${f.campo}"
+              class="dropdown-search-input"
+              placeholder="🔍 Buscar ${f.etiqueta.toLowerCase()}..."
+              oninput="filtrarOpcionesDropdown('${f.campo}', this.value)"
+            >
+          </div>
+          <div id="options-filter-${f.campo}"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 function toggleMenuFiltro(campo) {
   const menu = document.getElementById("menu-filter-" + campo);
+  if (!menu) return;
   const estabaAbierto = menu.classList.contains("open");
   document.querySelectorAll(".multi-menu.open").forEach(m => m.classList.remove("open"));
-  if (!estabaAbierto) menu.classList.add("open");
+  if (!estabaAbierto) {
+    menu.classList.add("open");
+    const searchInput = document.getElementById("search-filter-" + campo);
+    if (searchInput) {
+      setTimeout(() => searchInput.focus(), 20);
+    }
+  }
 }
 
-function poblarOpcionesMultifiltros() {
-  const sumaUsdPorAging = {};
-  const conteoPorFechaVal = {};
+function filtrarOpcionesDropdown(campo, textoBusqueda) {
+  busquedasEnFiltros[campo] = textoBusqueda;
+  renderizarOpcionesDeUnFiltro(campo);
+}
 
+function seleccionarFechaCalendario(campo, isoVal) {
+  estadoFiltros[campo].clear();
+  if (isoVal) {
+    const fechaDDMM = isoToDDMMYYYY(isoVal);
+    estadoFiltros[campo].add(fechaDDMM);
+  }
+  aplicarFiltros();
+}
+
+function limpiarFechaCalendario(campo) {
+  estadoFiltros[campo].clear();
+  const inputDate = document.getElementById("input-date-" + campo);
+  if (inputDate) inputDate.value = "";
+  aplicarFiltros();
+}
+
+// Cache auxiliar de sumas de Aging para no recalcular en cada tecla
+let cacheSumaUsdPorAging = {};
+
+function poblarOpcionesMultifiltros() {
+  cacheSumaUsdPorAging = {};
   for (const r of rawRegistros) {
     if (r.agingStr !== "") {
-      sumaUsdPorAging[r.agingStr] = (sumaUsdPorAging[r.agingStr] || 0) + r.usdPending;
-    }
-    if (r.fechaValidacion !== "") {
-      conteoPorFechaVal[r.fechaValidacion] = (conteoPorFechaVal[r.fechaValidacion] || 0) + 1;
+      cacheSumaUsdPorAging[r.agingStr] = (cacheSumaUsdPorAging[r.agingStr] || 0) + r.usdPending;
     }
   }
 
   CONFIG_FILTROS.forEach(f => {
-    const prop = f.campo === "analisis" ? "analisisNorm" : (f.campo === "aging" ? "agingStr" : f.campo);
-    let unicos = [...new Set(rawRegistros.map(r => r[prop]).filter(v => v !== ""))];
-
-    if (f.campo === "aging") {
-      unicos.sort((a, b) => (sumaUsdPorAging[b] || 0) - (sumaUsdPorAging[a] || 0));
-    } else if (f.campo === "fechaValidacion") {
-      // Ordenar de la fecha más reciente a la más antigua
-      unicos.sort((a, b) => parseFechaDDMMYYYY(b) - parseFechaDDMMYYYY(a));
-    } else {
-      unicos.sort();
+    if (f.tipo === "multi") {
+      renderizarOpcionesDeUnFiltro(f.campo);
     }
+  });
+}
 
-    const menu = document.getElementById("menu-filter-" + f.campo);
-    menu.innerHTML = unicos.map(val => {
-      const checked = estadoFiltros[f.campo].has(val) ? "checked" : "";
-      const valEscapado = val.replace(/"/g, "&quot;");
+function renderizarOpcionesDeUnFiltro(campo) {
+  const contenedorOpciones = document.getElementById("options-filter-" + campo);
+  if (!contenedorOpciones) return;
 
-      if (f.campo === "aging") {
-        const usdTotal = sumaUsdPorAging[val] || 0;
-        const usdTexto = fmtCompacto(usdTotal, true);
-        return `
-          <label class="multi-option">
-            <span class="multi-option-left">
-              <input type="checkbox" value="${valEscapado}" ${checked} onchange="alternarValorFiltro('${f.campo}', this.value)">
-              <span>Día ${val}</span>
-            </span>
-            <span class="aging-usd-tag">${usdTexto}</span>
-          </label>
-        `;
-      }
+  const prop = campo === "analisis" ? "analisisNorm" : (campo === "aging" ? "agingStr" : campo);
+  let unicos = [...new Set(rawRegistros.map(r => r[prop]).filter(v => v !== ""))];
 
-      if (f.campo === "fechaValidacion") {
-        const cant = conteoPorFechaVal[val] || 0;
-        return `
-          <label class="multi-option">
-            <span class="multi-option-left">
-              <input type="checkbox" value="${valEscapado}" ${checked} onchange="alternarValorFiltro('${f.campo}', this.value)">
-              <span>${val}</span>
-            </span>
-            <span class="count-tag">${cant} seg.</span>
-          </label>
-        `;
-      }
+  if (campo === "aging") {
+    unicos.sort((a, b) => (cacheSumaUsdPorAging[b] || 0) - (cacheSumaUsdPorAging[a] || 0));
+  } else {
+    unicos.sort();
+  }
 
+  const termino = (busquedasEnFiltros[campo] || "").trim().toLowerCase();
+  if (termino) {
+    unicos = unicos.filter(val => {
+      const textoVisible = campo === "aging" ? `día ${val} ${val}` : val.toLowerCase();
+      return textoVisible.includes(termino);
+    });
+  }
+
+  if (unicos.length === 0) {
+    contenedorOpciones.innerHTML = `<div class="no-results-msg">Sin coincidencias para "${busquedasEnFiltros[campo]}"</div>`;
+    return;
+  }
+
+  contenedorOpciones.innerHTML = unicos.map(val => {
+    const checked = estadoFiltros[campo].has(val) ? "checked" : "";
+    const valEscapado = val.replace(/"/g, "&quot;");
+
+    if (campo === "aging") {
+      const usdTotal = cacheSumaUsdPorAging[val] || 0;
+      const usdTexto = fmtCompacto(usdTotal, true);
       return `
         <label class="multi-option">
           <span class="multi-option-left">
-            <input type="checkbox" value="${valEscapado}" ${checked} onchange="alternarValorFiltro('${f.campo}', this.value)">
-            <span>${val}</span>
+            <input type="checkbox" value="${valEscapado}" ${checked} onchange="alternarValorFiltro('${campo}', this.value)">
+            <span>Día ${val}</span>
           </span>
+          <span class="aging-usd-tag">${usdTexto}</span>
         </label>
       `;
-    }).join("");
-  });
+    }
+
+    return `
+      <label class="multi-option">
+        <span class="multi-option-left">
+          <input type="checkbox" value="${valEscapado}" ${checked} onchange="alternarValorFiltro('${campo}', this.value)">
+          <span>${val}</span>
+        </span>
+      </label>
+    `;
+  }).join("");
 }
 
 function alternarValorFiltro(campo, valor) {
@@ -1767,12 +1943,26 @@ function alternarValorFiltro(campo, valor) {
   } else {
     setActual.add(valor);
   }
-  poblarOpcionesMultifiltros();
+
+  if (campo === "fechaValidacion") {
+    const inputDate = document.getElementById("input-date-fechaValidacion");
+    if (inputDate) {
+      inputDate.value = setActual.size === 1 ? ddmmyyyyToISO([...setActual][0]) : "";
+    }
+  } else {
+    renderizarOpcionesDeUnFiltro(campo);
+  }
   aplicarFiltros();
 }
 
 function limpiarTodosLosFiltros() {
   Object.keys(estadoFiltros).forEach(k => estadoFiltros[k].clear());
+  Object.keys(busquedasEnFiltros).forEach(k => delete busquedasEnFiltros[k]);
+
+  document.querySelectorAll(".dropdown-search-input").forEach(inp => inp.value = "");
+  const inputDate = document.getElementById("input-date-fechaValidacion");
+  if (inputDate) inputDate.value = "";
+
   busquedasWMS = [];
   document.getElementById("wms-search-input").value = "";
   renderizarChipsBusquedaWMS();
@@ -1783,8 +1973,27 @@ function limpiarTodosLosFiltros() {
 function actualizarIndicadoresDeFiltro() {
   CONFIG_FILTROS.forEach(f => {
     const sel = estadoFiltros[f.campo];
+
+    if (f.tipo === "date") {
+      const wrap = document.getElementById("wrap-date-" + f.campo);
+      const inputDate = document.getElementById("input-date-" + f.campo);
+      if (wrap && inputDate) {
+        if (sel.size > 0) {
+          wrap.classList.add("has-selection");
+          const fechaUnica = [...sel][0];
+          const iso = ddmmyyyyToISO(fechaUnica);
+          if (iso && inputDate.value !== iso) inputDate.value = iso;
+        } else {
+          wrap.classList.remove("has-selection");
+          inputDate.value = "";
+        }
+      }
+      return;
+    }
+
     const btn = document.getElementById("btn-filter-" + f.campo);
     const lbl = document.getElementById("label-filter-" + f.campo);
+    if (!btn || !lbl) return;
 
     if (sel.size === 0) {
       btn.classList.remove("has-selection");
@@ -1863,34 +2072,31 @@ function aplicarFiltros() {
 }
 
 /* =========================================================================
-   MODAL PRODUCTIVIDAD / SEGUIMIENTOS POR DÍA (fechaValidacion)
+   MODAL PRODUCTIVIDAD / SEGUIMIENTOS POR DÍA (CALENDARIO)
    ========================================================================= */
 function abrirModalProductividad() {
-  const selectFecha = document.getElementById("select-fecha-validacion");
-  const fechasUnicas = [...new Set(rawRegistros.map(r => r.fechaValidacion).filter(Boolean))]
-    .sort((a, b) => parseFechaDDMMYYYY(b) - parseFechaDDMMYYYY(a));
-
-  const valorPrevio = selectFecha.value;
-  selectFecha.innerHTML = `<option value="TODAS">Todas las fechas (${fechasUnicas.length} días registrados)</option>` +
-    fechasUnicas.map(f => `<option value="${f}">${f}</option>`).join("");
-
+  const inputFechaModal = document.getElementById("input-fecha-modal");
   if (estadoFiltros.fechaValidacion.size === 1) {
-    selectFecha.value = [...estadoFiltros.fechaValidacion][0];
-  } else if (fechasUnicas.includes(valorPrevio)) {
-    selectFecha.value = valorPrevio;
+    inputFechaModal.value = ddmmyyyyToISO([...estadoFiltros.fechaValidacion][0]);
   }
-
   renderizarTablaProductividad();
   document.getElementById("modal-productividad").style.display = "flex";
 }
 
+function limpiarCalendarioModal() {
+  document.getElementById("input-fecha-modal").value = "";
+  renderizarTablaProductividad();
+}
+
 function renderizarTablaProductividad() {
-  const fechaSel = document.getElementById("select-fecha-validacion").value;
+  const isoSel = document.getElementById("input-fecha-modal").value;
+  const fechaDDMMSel = isoToDDMMYYYY(isoSel);
+
   const conSeguimiento = rawRegistros.filter(r => r.fechaValidacion !== "");
 
-  const filtradosFecha = fechaSel === "TODAS"
+  const filtradosFecha = !fechaDDMMSel
     ? conSeguimiento
-    : conSeguimiento.filter(r => r.fechaValidacion === fechaSel);
+    : conSeguimiento.filter(r => r.fechaValidacion === fechaDDMMSel);
 
   let totalIssues = 0, totalPzs = 0, totalUsd = 0;
   const agrupado = {};
@@ -1931,7 +2137,10 @@ function renderizarTablaProductividad() {
 
   const tbody = document.getElementById("tbody-productividad");
   if (filas.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#94A3B8;">No hay seguimientos registrados con fecha de validación.</td></tr>`;
+    const msg = fechaDDMMSel
+      ? `No hay seguimientos registrados para el día ${fechaDDMMSel}.`
+      : "No hay seguimientos registrados con fecha de validación.";
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#94A3B8;">${msg}</td></tr>`;
     return;
   }
 
@@ -1948,12 +2157,11 @@ function renderizarTablaProductividad() {
 }
 
 function aplicarFiltroFechaDesdeModal() {
-  const fechaSel = document.getElementById("select-fecha-validacion").value;
+  const isoSel = document.getElementById("input-fecha-modal").value;
   estadoFiltros.fechaValidacion.clear();
-  if (fechaSel !== "TODAS") {
-    estadoFiltros.fechaValidacion.add(fechaSel);
+  if (isoSel) {
+    estadoFiltros.fechaValidacion.add(isoToDDMMYYYY(isoSel));
   }
-  poblarOpcionesMultifiltros();
   aplicarFiltros();
   cerrarModal("modal-productividad");
 }
@@ -2190,7 +2398,7 @@ function renderizarTodasLasGraficas() {
 }
 
 /* =========================================================================
-   TABLAS Y MODAL DE DETALLE (CORREGIDO: BOTÓN STATUS SIEMPRE VISIBLE Y LINK MU)
+   TABLAS Y MODAL DE DETALLE
    ========================================================================= */
 function renderizarTablas() {
   const topRelevante = [...registrosFiltrados]
@@ -2309,7 +2517,6 @@ function abrirDetalleTote(ubicacion) {
 
   const fechaLostTexto = fechasLostSet.size > 0 ? [...fechasLostSet].join(" / ") : "—";
 
-  // Enlace directo al MU en Transfer desde el título del modal (igual que en la primera pantalla)
   const primerSku = items.length > 0 && items[0].sku ? items[0].sku : "";
   const urlMuHeader = urlWmsMuTransfer(primerSku, ubicacion);
   document.getElementById("modal-tote-titulo").innerHTML = `
@@ -2336,7 +2543,6 @@ function abrirDetalleTote(ubicacion) {
       ? `<a href="${urlWmsSku(it.sku)}" target="_blank" rel="noopener" class="wms-link-sku">${it.sku}</a>`
       : "—";
 
-    // Siempre mostrar el botón de Status hacia WMS Inconsistencies
     const textoStatus = it.status ? it.status : "Ver WMS";
     const claseExtraStatus = it.status ? "" : " sin-estatus";
     const linkStatus = (it.sku || it.ubicacion)
