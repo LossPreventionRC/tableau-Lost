@@ -2543,7 +2543,7 @@ function abrirDetalleTote(ubicacion) {
       ? `<a href="${urlWmsSku(it.sku)}" target="_blank" rel="noopener" class="wms-link-sku">${it.sku}</a>`
       : "—";
 
-    const textoStatus = it.status ? it.status : "Ver WMS";
+    const textoStatus = it.status ? it.status : "Ver Inconsistencia";
     const claseExtraStatus = it.status ? "" : " sin-estatus";
     const linkStatus = (it.sku || it.ubicacion)
       ? `<a href="${urlWmsInconsistencies(it.sku, it.ubicacion)}" target="_blank" rel="noopener" class="badge-status-link${claseExtraStatus}" title="Abrir Inconsistencias en WMS">${textoStatus}</a>`
