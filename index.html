@@ -337,7 +337,6 @@
       font-weight: 700;
     }
 
-    /* Estilo del selector tipo Calendario */
     .date-filter-wrap {
       display: flex;
       align-items: center;
@@ -397,7 +396,6 @@
     }
     .multi-menu.open { display: block; }
 
-    /* Buscador interno dentro de cada menú desplegable */
     .dropdown-search-box {
       position: sticky;
       top: 0;
@@ -556,7 +554,7 @@
 
     .table-wrapper {
       overflow-x: auto;
-      max-height: 410px;
+      max-height: 440px;
       border-radius: 8px;
       border: 1px solid var(--border-color);
     }
@@ -583,6 +581,50 @@
       padding: 9px 10px;
       border-bottom: 1px solid rgba(255,255,255,0.05);
       color: #E2E8F0;
+    }
+
+    /* Pie de tabla fijo con total de resultados y sumatorias */
+    tfoot td {
+      background: #1E293B;
+      color: #F8FAFC;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 10px 10px;
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      border-top: 2px solid var(--accent-blue);
+      white-space: nowrap;
+    }
+
+    .table-footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 9px 14px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .table-count-badge {
+      color: var(--accent-yellow);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .table-totals-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      color: #CBD5E1;
+    }
+    .table-totals-group strong {
+      color: #FFFFFF;
+      font-size: 13px;
     }
 
     tbody tr.clickable-tote { cursor: pointer; transition: background 0.15s; }
@@ -861,7 +903,6 @@
       white-space: pre-wrap;
     }
 
-    /* ESTILOS MODAL PRODUCTIVIDAD POR FECHA */
     .prod-controls {
       display: flex;
       align-items: center;
@@ -1172,11 +1213,11 @@
     </div>
   </section>
 
-  <!-- BLOQUE 3: TABLA SEGUIMIENTO RELEVANTE -->
+  <!-- BLOQUE 3: TABLA SEGUIMIENTO RELEVANTE (TODOS LOS RESULTADOS + TOTALES) -->
   <section class="card-full">
     <div class="chart-header">
       <div class="chart-title-row">
-        <h3 class="chart-title">Seguimiento relevante (Top 25 Issues con mayor impacto pendiente)</h3>
+        <h3 class="chart-title" id="titulo-tabla-relevante">Seguimiento relevante (Todos los Issues pendientes)</h3>
         <span class="tag" style="color:#FFE600;">Clic en Issue / SKU / Ubicación abre WMS • Clic en fila abre detalle y edición</span>
       </div>
       <div class="chart-desc">Ordenado de mayor a menor <strong>USD Pending ($)</strong> • Enlaces directos a WMS AdminML</div>
@@ -1200,7 +1241,15 @@
           </tr>
         </thead>
         <tbody id="tbody-relevante"></tbody>
+        <tfoot id="tfoot-relevante"></tfoot>
       </table>
+    </div>
+    <div class="table-footer-bar" id="footer-relevante-info">
+      <span class="table-count-badge" id="relevante-count-text">0 resultados</span>
+      <div class="table-totals-group">
+        <span>Total Qty pending: <strong id="relevante-total-qty">0</strong></span>
+        <span>Total USD Pending: <strong id="relevante-total-usd" style="color:#FFE600;">$0.00</strong></span>
+      </div>
     </div>
   </section>
 
@@ -1262,6 +1311,7 @@
             </tr>
           </thead>
           <tbody id="tbody-totes-perdidos"></tbody>
+          <tfoot id="tfoot-totes-perdidos"></tfoot>
         </table>
       </div>
     </div>
@@ -1285,6 +1335,7 @@
             </tr>
           </thead>
           <tbody id="tbody-totes-localizados"></tbody>
+          <tfoot id="tfoot-totes-localizados"></tfoot>
         </table>
       </div>
     </div>
@@ -1487,8 +1538,6 @@ const CONFIG_FILTROS = [
 let rawRegistros = [];
 let registrosFiltrados = [];
 let busquedasWMS = [];
-
-// Guarda el texto escrito en el buscador interno de cada filtro desplegable
 const busquedasEnFiltros = {};
 
 const estadoFiltros = {
@@ -1862,7 +1911,6 @@ function limpiarFechaCalendario(campo) {
   aplicarFiltros();
 }
 
-// Cache auxiliar de sumas de Aging para no recalcular en cada tecla
 let cacheSumaUsdPorAging = {};
 
 function poblarOpcionesMultifiltros() {
@@ -2398,16 +2446,33 @@ function renderizarTodasLasGraficas() {
 }
 
 /* =========================================================================
-   TABLAS Y MODAL DE DETALLE
+   TABLAS Y MODAL DE DETALLE (TODOS LOS RESULTADOS + TOTALES Y CONTEO)
    ========================================================================= */
 function renderizarTablas() {
-  const topRelevante = [...registrosFiltrados]
+  // TODOS los resultados pendientes ordenados de mayor a menor USD Pending (sin límite de Top 25)
+  const todosRelevantes = [...registrosFiltrados]
     .filter(r => r.usdPending > 0)
-    .sort((a, b) => b.usdPending - a.usdPending)
-    .slice(0, 25);
+    .sort((a, b) => b.usdPending - a.usdPending);
 
-  const maxUsdRel = topRelevante.length > 0 ? topRelevante[0].usdPending : 1;
-  document.getElementById("tbody-relevante").innerHTML = topRelevante.map(r => {
+  const totalResultados = todosRelevantes.length;
+  let sumaQtyRel = 0;
+  let sumaUsdRel = 0;
+
+  for (const r of todosRelevantes) {
+    sumaQtyRel += r.qtyPending;
+    sumaUsdRel += r.usdPending;
+  }
+
+  const textoConteo = `${totalResultados.toLocaleString("es-MX")} ${totalResultados === 1 ? "resultado" : "resultados"}`;
+  document.getElementById("titulo-tabla-relevante").textContent =
+    `Seguimiento relevante (${textoConteo} con impacto pendiente)`;
+  document.getElementById("relevante-count-text").textContent = textoConteo;
+  document.getElementById("relevante-total-qty").textContent = sumaQtyRel.toLocaleString("es-MX");
+  document.getElementById("relevante-total-usd").textContent =
+    "$" + sumaUsdRel.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const maxUsdRel = totalResultados > 0 ? todosRelevantes[0].usdPending : 1;
+  document.getElementById("tbody-relevante").innerHTML = todosRelevantes.map(r => {
     const alpha = Math.max(0.12, (r.usdPending / maxUsdRel) * 0.65).toFixed(2);
     const linkIssue = r.issue ? `<a href="${urlWmsMovements(r.sku, r.ubicacion)}" target="_blank" rel="noopener" class="wms-link-issue" onclick="event.stopPropagation()" title="Ver Movimientos en WMS">${r.issue}</a>` : "—";
     const linkSku = r.sku ? `<a href="${urlWmsSku(r.sku)}" target="_blank" rel="noopener" class="wms-link-sku" onclick="event.stopPropagation()" title="Ver SKU en WMS">${r.sku}</a>` : "—";
@@ -2432,6 +2497,15 @@ function renderizarTablas() {
     `;
   }).join("");
 
+  document.getElementById("tfoot-relevante").innerHTML = totalResultados > 0 ? `
+    <tr>
+      <td colspan="5" style="color:#FFE600;">TOTAL (${textoConteo})</td>
+      <td class="num-right">${sumaQtyRel.toLocaleString("es-MX")}</td>
+      <td class="num-right" style="color:#FFE600;">$${sumaUsdRel.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td colspan="5"></td>
+    </tr>
+  ` : "";
+
   const mapPerdidos = {};
   const mapLocalizados = {};
 
@@ -2453,7 +2527,11 @@ function renderizarTablas() {
   const listaLocalizados = Object.values(mapLocalizados).filter(t => t.usdPending > 0 || t.qtyPending > 0).sort((a, b) => b.usdPending - a.usdPending);
 
   const maxPerd = listaPerdidos.length > 0 ? listaPerdidos[0].usdPending : 1;
+  let totPerdUsd = 0, totPerdIni = 0, totPerdPend = 0;
   document.getElementById("tbody-totes-perdidos").innerHTML = listaPerdidos.map(t => {
+    totPerdUsd += t.usdPending;
+    totPerdIni += t.qtyInicial;
+    totPerdPend += t.qtyPending;
     const alpha = Math.max(0.15, (t.usdPending / maxPerd) * 0.7).toFixed(2);
     return `
       <tr class="clickable-tote" onclick="abrirDetalleTote('${t.ubicacion.replace(/'/g, "\\'")}')">
@@ -2465,8 +2543,21 @@ function renderizarTablas() {
     `;
   }).join("");
 
+  document.getElementById("tfoot-totes-perdidos").innerHTML = listaPerdidos.length > 0 ? `
+    <tr>
+      <td style="color:#FFE600;">TOTAL (${listaPerdidos.length.toLocaleString("es-MX")} MUs)</td>
+      <td class="num-right" style="color:#FFE600;">$${totPerdUsd.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td class="num-right">${totPerdIni.toLocaleString("es-MX")}</td>
+      <td class="num-right">${totPerdPend.toLocaleString("es-MX")}</td>
+    </tr>
+  ` : "";
+
   const maxLoc = listaLocalizados.length > 0 ? listaLocalizados[0].usdPending : 1;
+  let totLocUsd = 0, totLocIni = 0, totLocPend = 0;
   document.getElementById("tbody-totes-localizados").innerHTML = listaLocalizados.map(t => {
+    totLocUsd += t.usdPending;
+    totLocIni += t.qtyInicial;
+    totLocPend += t.qtyPending;
     const alpha = Math.max(0.15, (t.usdPending / maxLoc) * 0.7).toFixed(2);
     return `
       <tr class="clickable-tote" onclick="abrirDetalleTote('${t.ubicacion.replace(/'/g, "\\'")}')">
@@ -2477,6 +2568,15 @@ function renderizarTablas() {
       </tr>
     `;
   }).join("");
+
+  document.getElementById("tfoot-totes-localizados").innerHTML = listaLocalizados.length > 0 ? `
+    <tr>
+      <td style="color:#FFE600;">TOTAL (${listaLocalizados.length.toLocaleString("es-MX")} MUs)</td>
+      <td class="num-right" style="color:#FFE600;">$${totLocUsd.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td class="num-right">${totLocIni.toLocaleString("es-MX")}</td>
+      <td class="num-right">${totLocPend.toLocaleString("es-MX")}</td>
+    </tr>
+  ` : "";
 }
 
 function abrirInfoExtra(rowNumber, tipo) {
@@ -2543,7 +2643,7 @@ function abrirDetalleTote(ubicacion) {
       ? `<a href="${urlWmsSku(it.sku)}" target="_blank" rel="noopener" class="wms-link-sku">${it.sku}</a>`
       : "—";
 
-    const textoStatus = it.status ? it.status : "Ver Inconsistencia";
+    const textoStatus = it.status ? it.status : "Ver WMS";
     const claseExtraStatus = it.status ? "" : " sin-estatus";
     const linkStatus = (it.sku || it.ubicacion)
       ? `<a href="${urlWmsInconsistencies(it.sku, it.ubicacion)}" target="_blank" rel="noopener" class="badge-status-link${claseExtraStatus}" title="Abrir Inconsistencias en WMS">${textoStatus}</a>`
