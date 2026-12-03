@@ -7,15 +7,6 @@
   <link rel="icon" type="image/png" href="https://img.icons8.com/?size=100&id=Ejt6ZLUVwvEH&format=png&color=000000">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pending Lost MWH - MXRC03 | Loss Prevention</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg-body: #0B1120;
@@ -118,6 +109,22 @@
       transition: transform 0.15s, background 0.2s;
     }
     .btn-report:hover { background: #f2da00; transform: translateY(-1px); }
+
+    .btn-productivity {
+      background: #7C3AED;
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .btn-productivity:hover { background: #6D28D9; }
 
     .btn-refresh {
       background: var(--accent-blue);
@@ -281,7 +288,7 @@
     .wms-chip button:hover { color: #EF4444; }
 
     /* =========================================================
-       FILTROS DESPLEGABLES SUPERIORES
+       FILTROS DESPLEGABLES SUPERIORES (9 COLUMNAS)
        ========================================================= */
     .filters-bar {
       background: var(--bg-card);
@@ -289,7 +296,7 @@
       border-radius: 12px;
       padding: 16px 20px;
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(9, 1fr);
       gap: 10px;
     }
 
@@ -359,6 +366,7 @@
     .multi-option-left { display: flex; align-items: center; gap: 8px; }
     .multi-option input { accent-color: var(--accent-yellow); cursor: pointer; }
     .aging-usd-tag { font-size: 10.5px; color: #FBBF24; font-weight: 700; }
+    .count-tag { font-size: 10.5px; color: #6EE7B7; font-weight: 700; }
 
     .active-pills-bar {
       display: none;
@@ -516,6 +524,17 @@
       gap: 4px;
     }
     .wms-link:hover { color: var(--accent-yellow); }
+
+    .wms-link-mu-header {
+      color: var(--accent-yellow);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wms-link-mu-header:hover { color: #60A5FA; }
 
     .wms-link-sku {
       color: #34D399;
@@ -743,8 +762,19 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       text-decoration: none;
       display: inline-block;
+      white-space: nowrap;
     }
     .badge-status-link:hover { background: var(--accent-yellow); color: #0F172A; }
+
+    .badge-status-link.sin-estatus {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93C5FD;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .badge-status-link.sin-estatus:hover {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
 
     .detail-box-text {
       background: #0B1120;
@@ -755,6 +785,33 @@
       font-size: 13.5px;
       line-height: 1.65;
       white-space: pre-wrap;
+    }
+
+    /* ESTILOS MODAL PRODUCTIVIDAD POR FECHA */
+    .prod-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 22px;
+      background: var(--bg-card-alt);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .prod-controls label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #CBD5E1;
+    }
+    .prod-select {
+      background: #0B1120;
+      color: #FFFFFF;
+      border: 1.5px solid var(--accent-blue);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
     }
 
     .email-preview-container {
@@ -833,10 +890,15 @@
 
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
+    @media (max-width: 1350px) {
+      .filters-bar { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 1250px) {
       .top-analytics-grid, .grid-2-cols { grid-template-columns: 1fr; }
-      .filters-bar { grid-template-columns: repeat(2, 1fr); }
       .modal-summary-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .filters-bar { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -869,6 +931,7 @@
       </select>
     </div>
 
+    <button class="btn-productivity" onclick="abrirModalProductividad()">📅 Seguimientos por Día</button>
     <button class="btn-report" onclick="abrirModalReporte()">✉️ Generar reporte</button>
     <button class="btn-refresh" onclick="cargarDatos(true)">🔄 Actualizar Datos</button>
     <button class="btn-clear" onclick="limpiarTodosLosFiltros()">🗑️ Limpiar Filtros</button>
@@ -1161,7 +1224,7 @@
     <div class="modal-header">
       <div>
         <h2 id="modal-tote-titulo">Detalle y Seguimiento de Tote: ---</h2>
-        <p id="modal-tote-subtitulo">Clic en Issue, Inbound, SKU o Status para abrir WMS • Edita Responsable, Comentarios o Análisis y presiona <strong>Guardar</strong></p>
+        <p id="modal-tote-subtitulo">Clic en el MU, Issue, Inbound, SKU o Status para abrir WMS • Edita Responsable, Comentarios o Análisis y presiona <strong>Guardar</strong></p>
       </div>
       <button class="btn-close-modal" onclick="cerrarModal('modal-tote')">✕ Cerrar</button>
     </div>
@@ -1217,6 +1280,55 @@
     </div>
     <div class="modal-body">
       <div id="modal-extra-contenido" class="detail-box-text"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 3: PRODUCTIVIDAD / SEGUIMIENTOS POR DÍA (fechaValidacion)
+     ========================================================= -->
+<div id="modal-productividad" class="modal-backdrop" onclick="cerrarModalSiFondo(event, 'modal-productividad')">
+  <div class="modal-card" style="max-width: 960px;">
+    <div class="modal-header">
+      <div>
+        <h2>📅 Seguimientos Realizados por Día y Analista</h2>
+        <p>Consulta cuántos seguimientos se registraron por fecha (Fecha Validación) y quién los realizó</p>
+      </div>
+      <button class="btn-close-modal" onclick="cerrarModal('modal-productividad')">✕ Cerrar</button>
+    </div>
+
+    <div class="prod-controls">
+      <label for="select-fecha-validacion">Seleccionar Fecha de Seguimiento:</label>
+      <select id="select-fecha-validacion" class="prod-select" onchange="renderizarTablaProductividad()">
+        <option value="TODAS">Todas las fechas con seguimiento</option>
+      </select>
+      <button type="button" class="btn-wms-buscar" style="padding:8px 14px; font-size:12px;" onclick="aplicarFiltroFechaDesdeModal()">
+        🔍 Filtrar Dashboard con esta fecha
+      </button>
+    </div>
+
+    <div class="modal-summary-strip" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="m-stat"><span>Total Issues con Seguimiento</span><strong id="prod-total-issues" style="color:#6EE7B7;">0</strong></div>
+      <div class="m-stat"><span>Piezas Pending Gestionadas</span><strong id="prod-total-pzs">0</strong></div>
+      <div class="m-stat"><span>Monto USD Pending Gestionado</span><strong id="prod-total-usd" style="color:#FFE600;">$0.00</strong></div>
+    </div>
+
+    <div class="modal-body">
+      <div class="table-wrapper" style="max-height: 55vh;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha Validación</th>
+              <th>Analista (Responsable)</th>
+              <th class="num-right">Cantidad de Seguimientos</th>
+              <th class="num-right">MUs / Totes Únicos</th>
+              <th class="num-right">Piezas Pending</th>
+              <th class="num-right">USD Pending Gestionado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-productividad"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -1291,13 +1403,12 @@ const CONFIG_FILTROS = [
   { campo: "aging",             etiqueta: "Aging (Mayor $ USD)" },
   { campo: "semanaPago",        etiqueta: "Semana Pago" },
   { campo: "semanaSeguimiento", etiqueta: "Sem. Seguimiento" },
+  { campo: "fechaValidacion",   etiqueta: "Fecha Seguimiento" },
   { campo: "seguimiento",       etiqueta: "Seguimiento" }
 ];
 
 let rawRegistros = [];
 let registrosFiltrados = [];
-
-// Almacena las búsquedas específicas estilo WMS: [{ tipo: 'sku'|'ubicacion'|'issue'|'inbound', etiqueta: 'Código ML', valor: 'JNCL08085' }]
 let busquedasWMS = [];
 
 const estadoFiltros = {
@@ -1308,6 +1419,7 @@ const estadoFiltros = {
   aging: new Set(),
   semanaPago: new Set(),
   semanaSeguimiento: new Set(),
+  fechaValidacion: new Set(),
   seguimiento: new Set()
 };
 
@@ -1331,16 +1443,16 @@ function urlWmsSku(sku) {
   return `https://wms.adminml.com/reports/skus/${encodeURIComponent(sku)}`;
 }
 function urlWmsMuTransfer(sku, ubicacion) {
-  return `https://wms.adminml.com/reports/mu-in-transfer?last_updated_from=2026-01-01&last_updated_to=2026-12-31&inventory_id=${encodeURIComponent(sku)}&transfer_unit_container_id=${encodeURIComponent(ubicacion)}`;
+  return `https://wms.adminml.com/reports/mu-in-transfer?last_updated_from=2026-01-01&last_updated_to=2026-12-31&inventory_id=${encodeURIComponent(sku || "")}&transfer_unit_container_id=${encodeURIComponent(ubicacion || "")}`;
 }
 function urlWmsInbound(inbound) {
   return `https://wms.adminml.com/reports/inbound-shipment/${encodeURIComponent(inbound)}`;
 }
 function urlWmsInconsistencies(sku, ubicacion) {
-  return `https://wms.adminml.com/reports/inconsistencies?inventory_id=${encodeURIComponent(sku)}&site_id=MLM&date_to=2027-01-01T05%3A59%3A00.000%2B00%3A00&date_from=2026-01-01T06%3A00%3A00.000%2B00%3A00&sort=date_last_updated_desc&address_id=${encodeURIComponent(ubicacion)}`;
+  return `https://wms.adminml.com/reports/inconsistencies?inventory_id=${encodeURIComponent(sku || "")}&site_id=MLM&date_to=2027-01-01T05%3A59%3A00.000%2B00%3A00&date_from=2026-01-01T06%3A00%3A00.000%2B00%3A00&sort=date_last_updated_desc&address_id=${encodeURIComponent(ubicacion || "")}`;
 }
 function urlWmsMovements(sku, ubicacion) {
-  return `https://wms.adminml.com/reports/movements?limit=50&sort=date_desc&offset=0&date_from=2026-09-01&date_to=2026-12-31&inventory_id=${encodeURIComponent(sku)}&storage_id=${encodeURIComponent(ubicacion)}`;
+  return `https://wms.adminml.com/reports/movements?limit=50&sort=date_desc&offset=0&date_from=2026-09-01&date_to=2026-12-31&inventory_id=${encodeURIComponent(sku || "")}&storage_id=${encodeURIComponent(ubicacion || "")}`;
 }
 
 /* =========================================================================
@@ -1378,7 +1490,6 @@ function ejecutarBusquedaWMS() {
     inbound: "IS"
   };
 
-  // Evitar duplicados exactos
   const yaExiste = busquedasWMS.some(b => b.tipo === tipo && b.valor === valorRaw);
   if (!yaExiste) {
     busquedasWMS.push({
@@ -1416,6 +1527,13 @@ function obtenerFechaHoyDDMMYYYY() {
   const mm = String(hoy.getMonth() + 1).padStart(2, "0");
   const yyyy = hoy.getFullYear();
   return `${dd}/${mm}/${yyyy}`;
+}
+
+function parseFechaDDMMYYYY(str) {
+  if (!str) return 0;
+  const parts = str.split("/");
+  if (parts.length !== 3) return 0;
+  return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])).getTime() || 0;
 }
 
 function guardarAnalistaPreferido() {
@@ -1548,7 +1666,7 @@ async function cargarDatos(forzarRefresh = false) {
 }
 
 /* =========================================================================
-   MULTIFILTROS (CON AGING ORDENADO DE MAYOR A MENOR POR SUMA DE USD PENDING $)
+   MULTIFILTROS (INCLUYENDO FECHA VALIDACIÓN Y AGING)
    ========================================================================= */
 function construirContenedoresMultifiltro() {
   const contenedor = document.getElementById("filters-container");
@@ -1572,11 +1690,15 @@ function toggleMenuFiltro(campo) {
 }
 
 function poblarOpcionesMultifiltros() {
-  // Calcular suma de USD Pending ($) por cada Aging para ordenarlos de mayor a menor afectación
   const sumaUsdPorAging = {};
+  const conteoPorFechaVal = {};
+
   for (const r of rawRegistros) {
     if (r.agingStr !== "") {
       sumaUsdPorAging[r.agingStr] = (sumaUsdPorAging[r.agingStr] || 0) + r.usdPending;
+    }
+    if (r.fechaValidacion !== "") {
+      conteoPorFechaVal[r.fechaValidacion] = (conteoPorFechaVal[r.fechaValidacion] || 0) + 1;
     }
   }
 
@@ -1585,8 +1707,10 @@ function poblarOpcionesMultifiltros() {
     let unicos = [...new Set(rawRegistros.map(r => r[prop]).filter(v => v !== ""))];
 
     if (f.campo === "aging") {
-      // Ordenar de mayor a menor según la suma total de USD Pending ($)
       unicos.sort((a, b) => (sumaUsdPorAging[b] || 0) - (sumaUsdPorAging[a] || 0));
+    } else if (f.campo === "fechaValidacion") {
+      // Ordenar de la fecha más reciente a la más antigua
+      unicos.sort((a, b) => parseFechaDDMMYYYY(b) - parseFechaDDMMYYYY(a));
     } else {
       unicos.sort();
     }
@@ -1595,6 +1719,7 @@ function poblarOpcionesMultifiltros() {
     menu.innerHTML = unicos.map(val => {
       const checked = estadoFiltros[f.campo].has(val) ? "checked" : "";
       const valEscapado = val.replace(/"/g, "&quot;");
+
       if (f.campo === "aging") {
         const usdTotal = sumaUsdPorAging[val] || 0;
         const usdTexto = fmtCompacto(usdTotal, true);
@@ -1608,6 +1733,20 @@ function poblarOpcionesMultifiltros() {
           </label>
         `;
       }
+
+      if (f.campo === "fechaValidacion") {
+        const cant = conteoPorFechaVal[val] || 0;
+        return `
+          <label class="multi-option">
+            <span class="multi-option-left">
+              <input type="checkbox" value="${valEscapado}" ${checked} onchange="alternarValorFiltro('${f.campo}', this.value)">
+              <span>${val}</span>
+            </span>
+            <span class="count-tag">${cant} seg.</span>
+          </label>
+        `;
+      }
+
       return `
         <label class="multi-option">
           <span class="multi-option-left">
@@ -1670,6 +1809,7 @@ function actualizarIndicadoresDeFiltro() {
     aging: "Aging (días)",
     semanaPago: "Semana Pago",
     semanaSeguimiento: "Sem. Seguimiento",
+    fechaValidacion: "Fecha Seguimiento",
     seguimiento: "Seguimiento"
   };
 
@@ -1696,7 +1836,6 @@ function actualizarIndicadoresDeFiltro() {
 
 function aplicarFiltros() {
   registrosFiltrados = rawRegistros.filter(r => {
-    // 1. Filtros del buscador WMS (si hay varios chips, basta que coincida con alguno de ellos)
     if (busquedasWMS.length > 0) {
       const coincideBusqueda = busquedasWMS.some(b => {
         const valFila = (r[b.tipo] || "").toUpperCase();
@@ -1705,7 +1844,6 @@ function aplicarFiltros() {
       if (!coincideBusqueda) return false;
     }
 
-    // 2. Multifiltros desplegables / gráficas
     if (estadoFiltros.semanaLost.size > 0 && !estadoFiltros.semanaLost.has(r.semanaLost)) return false;
     if (estadoFiltros.hv.size > 0 && !estadoFiltros.hv.has(r.hv)) return false;
     if (estadoFiltros.rango.size > 0 && !estadoFiltros.rango.has(r.rango)) return false;
@@ -1713,6 +1851,7 @@ function aplicarFiltros() {
     if (estadoFiltros.aging.size > 0 && !estadoFiltros.aging.has(r.agingStr)) return false;
     if (estadoFiltros.semanaPago.size > 0 && !estadoFiltros.semanaPago.has(r.semanaPago)) return false;
     if (estadoFiltros.semanaSeguimiento.size > 0 && !estadoFiltros.semanaSeguimiento.has(r.semanaSeguimiento)) return false;
+    if (estadoFiltros.fechaValidacion.size > 0 && !estadoFiltros.fechaValidacion.has(r.fechaValidacion)) return false;
     if (estadoFiltros.seguimiento.size > 0 && !estadoFiltros.seguimiento.has(r.seguimiento)) return false;
     return true;
   });
@@ -1721,6 +1860,102 @@ function aplicarFiltros() {
   actualizarKPIs();
   renderizarTodasLasGraficas();
   renderizarTablas();
+}
+
+/* =========================================================================
+   MODAL PRODUCTIVIDAD / SEGUIMIENTOS POR DÍA (fechaValidacion)
+   ========================================================================= */
+function abrirModalProductividad() {
+  const selectFecha = document.getElementById("select-fecha-validacion");
+  const fechasUnicas = [...new Set(rawRegistros.map(r => r.fechaValidacion).filter(Boolean))]
+    .sort((a, b) => parseFechaDDMMYYYY(b) - parseFechaDDMMYYYY(a));
+
+  const valorPrevio = selectFecha.value;
+  selectFecha.innerHTML = `<option value="TODAS">Todas las fechas (${fechasUnicas.length} días registrados)</option>` +
+    fechasUnicas.map(f => `<option value="${f}">${f}</option>`).join("");
+
+  if (estadoFiltros.fechaValidacion.size === 1) {
+    selectFecha.value = [...estadoFiltros.fechaValidacion][0];
+  } else if (fechasUnicas.includes(valorPrevio)) {
+    selectFecha.value = valorPrevio;
+  }
+
+  renderizarTablaProductividad();
+  document.getElementById("modal-productividad").style.display = "flex";
+}
+
+function renderizarTablaProductividad() {
+  const fechaSel = document.getElementById("select-fecha-validacion").value;
+  const conSeguimiento = rawRegistros.filter(r => r.fechaValidacion !== "");
+
+  const filtradosFecha = fechaSel === "TODAS"
+    ? conSeguimiento
+    : conSeguimiento.filter(r => r.fechaValidacion === fechaSel);
+
+  let totalIssues = 0, totalPzs = 0, totalUsd = 0;
+  const agrupado = {};
+
+  for (const r of filtradosFecha) {
+    totalIssues++;
+    totalPzs += r.qtyPending;
+    totalUsd += r.usdPending;
+
+    const analista = r.responsable || "Sin responsable asignado";
+    const clave = `${r.fechaValidacion}|||${analista}`;
+
+    if (!agrupado[clave]) {
+      agrupado[clave] = {
+        fecha: r.fechaValidacion,
+        analista,
+        conteo: 0,
+        mus: new Set(),
+        pzs: 0,
+        usd: 0
+      };
+    }
+    agrupado[clave].conteo++;
+    if (r.ubicacion) agrupado[clave].mus.add(r.ubicacion);
+    agrupado[clave].pzs += r.qtyPending;
+    agrupado[clave].usd += r.usdPending;
+  }
+
+  document.getElementById("prod-total-issues").textContent = totalIssues.toLocaleString("es-MX");
+  document.getElementById("prod-total-pzs").textContent = totalPzs.toLocaleString("es-MX");
+  document.getElementById("prod-total-usd").textContent = "$" + totalUsd.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const filas = Object.values(agrupado).sort((a, b) => {
+    const diffFecha = parseFechaDDMMYYYY(b.fecha) - parseFechaDDMMYYYY(a.fecha);
+    if (diffFecha !== 0) return diffFecha;
+    return b.conteo - a.conteo;
+  });
+
+  const tbody = document.getElementById("tbody-productividad");
+  if (filas.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#94A3B8;">No hay seguimientos registrados con fecha de validación.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filas.map(item => `
+    <tr>
+      <td><strong>${item.fecha}</strong></td>
+      <td><span class="analyst-pill">${item.analista}</span></td>
+      <td class="num-right" style="color:#6EE7B7; font-size:13px;">${item.conteo.toLocaleString("es-MX")}</td>
+      <td class="num-right">${item.mus.size.toLocaleString("es-MX")}</td>
+      <td class="num-right">${item.pzs.toLocaleString("es-MX")}</td>
+      <td class="num-right" style="color:#FFE600;">$${item.usd.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+    </tr>
+  `).join("");
+}
+
+function aplicarFiltroFechaDesdeModal() {
+  const fechaSel = document.getElementById("select-fecha-validacion").value;
+  estadoFiltros.fechaValidacion.clear();
+  if (fechaSel !== "TODAS") {
+    estadoFiltros.fechaValidacion.add(fechaSel);
+  }
+  poblarOpcionesMultifiltros();
+  aplicarFiltros();
+  cerrarModal("modal-productividad");
 }
 
 /* =========================================================================
@@ -1955,7 +2190,7 @@ function renderizarTodasLasGraficas() {
 }
 
 /* =========================================================================
-   TABLAS Y MODAL DE DETALLE CON BOTÓN CONCILIACIÓN GLOBAL, CCM Y PE
+   TABLAS Y MODAL DE DETALLE (CORREGIDO: BOTÓN STATUS SIEMPRE VISIBLE Y LINK MU)
    ========================================================================= */
 function renderizarTablas() {
   const topRelevante = [...registrosFiltrados]
@@ -2074,7 +2309,16 @@ function abrirDetalleTote(ubicacion) {
 
   const fechaLostTexto = fechasLostSet.size > 0 ? [...fechasLostSet].join(" / ") : "—";
 
-  document.getElementById("modal-tote-titulo").textContent = `Detalle y Seguimiento de Tote: ${ubicacion}`;
+  // Enlace directo al MU en Transfer desde el título del modal (igual que en la primera pantalla)
+  const primerSku = items.length > 0 && items[0].sku ? items[0].sku : "";
+  const urlMuHeader = urlWmsMuTransfer(primerSku, ubicacion);
+  document.getElementById("modal-tote-titulo").innerHTML = `
+    Detalle y Seguimiento de Tote: 
+    <a href="${urlMuHeader}" target="_blank" rel="noopener" class="wms-link-mu-header" title="Abrir MU in Transfer en WMS AdminML">
+      ${ubicacion} ↗
+    </a>
+  `;
+
   document.getElementById("m-total-lineas").textContent = items.length;
   document.getElementById("m-fecha-lost").textContent = fechaLostTexto;
   document.getElementById("m-qty-ini").textContent = sumIni.toLocaleString("es-MX");
@@ -2091,21 +2335,22 @@ function abrirDetalleTote(ubicacion) {
     const linkSku = it.sku
       ? `<a href="${urlWmsSku(it.sku)}" target="_blank" rel="noopener" class="wms-link-sku">${it.sku}</a>`
       : "—";
-    const linkStatus = it.status
-      ? `<a href="${urlWmsInconsistencies(it.sku, it.ubicacion)}" target="_blank" rel="noopener" class="badge-status-link">${it.status}</a>`
+
+    // Siempre mostrar el botón de Status hacia WMS Inconsistencies
+    const textoStatus = it.status ? it.status : "Ver WMS";
+    const claseExtraStatus = it.status ? "" : " sin-estatus";
+    const linkStatus = (it.sku || it.ubicacion)
+      ? `<a href="${urlWmsInconsistencies(it.sku, it.ubicacion)}" target="_blank" rel="noopener" class="badge-status-link${claseExtraStatus}" title="Abrir Inconsistencias en WMS">${textoStatus}</a>`
       : "—";
 
-    // Botón Ver conciliación si la casilla tiene información
     const conciliacionHtml = it.conciliacionGlobal
       ? `<button type="button" class="btn-mini-conc" onclick="abrirInfoExtra(${it.rowNumber}, 'CONC')">📊 Piezas para CG</button>`
       : "—";
 
-    // Botón Ver detalle PE si la casilla tiene información
     const detallePeHtml = it.detallePE
       ? `<button type="button" class="btn-mini-pe" onclick="abrirInfoExtra(${it.rowNumber}, 'PE')">📦 Ver piezas localizadas</button>`
       : "—";
 
-    // Estatus Derivado + Botón Ver determinación si existe Determinación CCM
     const esDerivadoSi = it.derivado.toUpperCase() === "SI";
     const badgeDerivado = it.derivado
       ? `<span class="${esDerivadoSi ? "badge-derivado-si" : "badge-derivado-no"}">Derivado: ${it.derivado}</span>`
