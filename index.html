@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pending Lost MWH - MXRC03 | Loss Prevention</title>
+  <title>Pending Lost & Shortage MWH - MXRC03 | Loss Prevention</title>
   <link rel="icon" type="image/png" href="https://img.icons8.com/?size=100&id=Ejt6ZLUVwvEH&format=png&color=000000">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -20,6 +20,7 @@
       --accent-emerald: #10B981;
       --accent-red: #EF4444;
       --accent-amber: #F59E0B;
+      --accent-purple: #A855F7;
     }
 
     * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
@@ -250,6 +251,31 @@
     }
     .btn-wms-buscar:hover { background: #2563EB; }
 
+    /* Botones rápidos de Proceso (Todos / LOST / SHORTAGE) */
+    .process-quick-toggle {
+      display: inline-flex;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .proc-tab {
+      background: transparent;
+      color: #94A3B8;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .proc-tab:hover { color: #FFFFFF; }
+    .proc-tab.active-all { background: #1E293B; color: #FFFFFF; }
+    .proc-tab.active-lost { background: rgba(59, 130, 246, 0.25); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.5); }
+    .proc-tab.active-shortage { background: rgba(168, 85, 247, 0.25); color: #D8B4FE; border: 1px solid rgba(168, 85, 247, 0.5); }
+
     .search-chips-wrap {
       display: flex;
       align-items: center;
@@ -288,7 +314,7 @@
     .wms-chip button:hover { color: #EF4444; }
 
     /* =========================================================
-       FILTROS DESPLEGABLES CON BUSCADOR Y CALENDARIO
+       FILTROS DESPLEGABLES CON BUSCADOR Y CALENDARIO (10 COLUMNAS)
        ========================================================= */
     .filters-bar {
       background: var(--bg-card);
@@ -296,7 +322,7 @@
       border-radius: 12px;
       padding: 16px 20px;
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
     }
 
@@ -583,7 +609,6 @@
       color: #E2E8F0;
     }
 
-    /* Pie de tabla fijo con total de resultados y sumatorias */
     tfoot td {
       background: #1E293B;
       color: #F8FAFC;
@@ -625,6 +650,40 @@
     .table-totals-group strong {
       color: #FFFFFF;
       font-size: 13px;
+    }
+
+    /* Badges distintivos para LOST vs SHORTAGE */
+    .badge-proceso-lost {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93C5FD;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      letter-spacing: 0.4px;
+    }
+    .badge-proceso-shortage {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(168, 85, 247, 0.22);
+      color: #D8B4FE;
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      letter-spacing: 0.4px;
+    }
+    .badge-destino {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.16);
+      color: #67E8F9;
+      border: 1px solid rgba(6, 182, 212, 0.35);
     }
 
     tbody tr.clickable-tote { cursor: pointer; transition: background 0.15s; }
@@ -682,7 +741,6 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
-    /* BOTONES PARA CONCILIACIÓN GLOBAL, DERIVADO CCM Y DETALLE PE */
     .badge-derivado-si {
       display: inline-block;
       padding: 3px 8px;
@@ -1007,11 +1065,9 @@
 
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-    @media (max-width: 1350px) {
-      .filters-bar { grid-template-columns: repeat(3, 1fr); }
-    }
     @media (max-width: 1250px) {
       .top-analytics-grid, .grid-2-cols { grid-template-columns: 1fr; }
+      .filters-bar { grid-template-columns: repeat(3, 1fr); }
       .modal-summary-strip { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 768px) {
@@ -1023,16 +1079,16 @@
 
 <div id="loading-overlay">
   <div class="spinner-ring"></div>
-  <div style="font-weight:700; font-size:14px; color:#F8FAFC;">Sincronizando Pending Lost MWH - MXRC03...</div>
-  <div style="font-size:12px; color:#94A3B8;" id="loading-subtext">Consultando hoja Seguimiento en tiempo real</div>
+  <div style="font-weight:700; font-size:14px; color:#F8FAFC;">Sincronizando Pending Lost & Shortage MWH - MXRC03...</div>
+  <div style="font-size:12px; color:#94A3B8;" id="loading-subtext">Consultando hojas Seguimiento (LOST + SHORTAGE)</div>
 </div>
 
 <header class="topbar">
   <div class="brand-title">
     <span class="brand-badge">Loss Prevention</span>
     <div>
-      <h1>Pending Lost MWH — MXRC03</h1>
-      <div class="brand-sub" id="last-sync">Conectado a hoja Seguimiento</div>
+      <h1>Pending Lost & Shortage MWH — MXRC03</h1>
+      <div class="brand-sub" id="last-sync">Conectado a hojas LOST y SHORTAGE</div>
     </div>
   </div>
   <div class="topbar-controls">
@@ -1058,15 +1114,22 @@
 <main class="container">
 
   <!-- =========================================================
-       BUSCADOR INTELIGENTE ESTILO WMS ADMINML (MELI / MU / ISSUE / IS)
+       BUSCADOR INTELIGENTE ESTILO WMS ADMINML + SELECTOR DE PROCESO
        ========================================================= -->
   <section class="wms-search-bar">
+    <div class="process-quick-toggle" title="Filtrar rápidamente por proceso">
+      <button type="button" id="tab-proc-all" class="proc-tab active-all" onclick="seleccionarProcesoRapido('TODOS')">Todos</button>
+      <button type="button" id="tab-proc-lost" class="proc-tab" onclick="seleccionarProcesoRapido('LOST')">🔵 LOST</button>
+      <button type="button" id="tab-proc-shortage" class="proc-tab" onclick="seleccionarProcesoRapido('SHORTAGE')">🟣 SHORTAGE</button>
+    </div>
+
     <div class="search-compound">
       <select id="wms-search-type" class="search-type-select" onchange="actualizarPlaceholderBusqueda()">
         <option value="sku">Código ML</option>
         <option value="ubicacion">Ubicación (MU)</option>
         <option value="issue">Issue</option>
-        <option value="inbound">IS (Inbound)</option>
+        <option value="inbound">IS (Origen / Destino)</option>
+        <option value="destino">Destino</option>
       </select>
       <input
         type="text"
@@ -1144,12 +1207,12 @@
     <div class="kpi-panel">
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">Piezas losteadas</div>
+          <div class="kpi-label">Piezas iniciales</div>
           <div class="kpi-value" id="kpi-pzs-lost">0</div>
-          <div class="kpi-sub">Suma Qty inicial</div>
+          <div class="kpi-sub">Suma Qty inicial (Lost + Shortage)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Total losteado</div>
+          <div class="kpi-label">Total inicial</div>
           <div class="kpi-value" id="kpi-usd-lost">$0</div>
           <div class="kpi-sub">Suma USD Inicial</div>
         </div>
@@ -1213,24 +1276,27 @@
     </div>
   </section>
 
-  <!-- BLOQUE 3: TABLA SEGUIMIENTO RELEVANTE (TODOS LOS RESULTADOS + TOTALES) -->
+  <!-- BLOQUE 3: TABLA SEGUIMIENTO RELEVANTE (CON PROCESO Y DESTINO) -->
   <section class="card-full">
     <div class="chart-header">
       <div class="chart-title-row">
         <h3 class="chart-title" id="titulo-tabla-relevante">Seguimiento relevante (Todos los Issues pendientes)</h3>
         <span class="tag" style="color:#FFE600;">Clic en Issue / SKU / Ubicación abre WMS • Clic en fila abre detalle y edición</span>
       </div>
-      <div class="chart-desc">Ordenado de mayor a menor <strong>USD Pending ($)</strong> • Enlaces directos a WMS AdminML</div>
+      <div class="chart-desc">Ordenado de mayor a menor <strong>USD Pending ($)</strong> • Diferenciado por proceso <strong>LOST</strong> y <strong>SHORTAGE</strong></div>
     </div>
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
+            <th>Proceso</th>
             <th>Aging</th>
             <th>Issue</th>
+            <th>IS (Orig/Dest)</th>
             <th>SKU</th>
             <th>Título</th>
             <th>Ubicación</th>
+            <th>Destino</th>
             <th class="num-right">Qty pending</th>
             <th class="num-right">USD Pending</th>
             <th>HV</th>
@@ -1270,7 +1336,7 @@
       <div class="chart-header">
         <div class="chart-title-row">
           <h3 class="chart-title">MU's Losteados por semana</h3>
-          <span class="tag">Conteo de MUs</span>
+          <span class="tag">Conteo de MUs (Proceso LOST)</span>
         </div>
         <div class="chart-desc">Conteo de <strong>Ubicaciones únicas</strong> por <strong>Semana Lost</strong></div>
       </div>
@@ -1290,12 +1356,12 @@
     <div class="canvas-wrap-bar" style="height:270px;"><canvas id="chartDetalleAging"></canvas></div>
   </section>
 
-  <!-- BLOQUE 6: TABLAS DE TOTES -->
+  <!-- BLOQUE 6: TABLAS DE TOTES (SOLO APLICAN A REGISTROS CON MU / LOST) -->
   <section class="grid-2-cols">
     <div class="card-full">
       <div class="chart-header">
         <div class="chart-title-row">
-          <h3 class="chart-title">Totes perdidos</h3>
+          <h3 class="chart-title">Totes perdidos (LOST)</h3>
           <span class="tag" style="color:#FFE600;">Clic en un Tote para ver detalle y editar</span>
         </div>
         <div class="chart-desc">Ubicaciones con <strong>Análisis</strong> vacío o igual a <strong>Seguimiento CCM</strong></div>
@@ -1319,7 +1385,7 @@
     <div class="card-full">
       <div class="chart-header">
         <div class="chart-title-row">
-          <h3 class="chart-title">Totes localizados / con inconsistencia</h3>
+          <h3 class="chart-title">Totes localizados / con inconsistencia (LOST)</h3>
           <span class="tag" style="color:#FFE600;">Clic en un Tote para ver detalle y editar</span>
         </div>
         <div class="chart-desc">Ubicaciones con cualquier otro <strong>Análisis</strong> distinto a vacío o Seguimiento CCM</div>
@@ -1344,20 +1410,20 @@
 </main>
 
 <!-- =========================================================
-     MODAL 1: DETALLE Y EDICIÓN EN TIEMPO REAL DEL TOTE
+     MODAL 1: DETALLE Y EDICIÓN EN TIEMPO REAL DEL TOTE O ISSUE (SHORTAGE)
      ========================================================= -->
 <div id="modal-tote" class="modal-backdrop" onclick="cerrarModalSiFondo(event, 'modal-tote')">
   <div class="modal-card">
     <div class="modal-header">
       <div>
-        <h2 id="modal-tote-titulo">Detalle y Seguimiento de Tote: ---</h2>
+        <h2 id="modal-tote-titulo">Detalle y Seguimiento: ---</h2>
         <p id="modal-tote-subtitulo">Clic en el MU, Issue, Inbound, SKU o Status para abrir WMS • Edita Responsable, Comentarios o Análisis y presiona <strong>Guardar</strong></p>
       </div>
       <button class="btn-close-modal" onclick="cerrarModal('modal-tote')">✕ Cerrar</button>
     </div>
     <div class="modal-summary-strip">
       <div class="m-stat"><span>Total Issues / Líneas</span><strong id="m-total-lineas">0</strong></div>
-      <div class="m-stat"><span>Fecha de Lost</span><strong id="m-fecha-lost" style="color:#60A5FA;">—</strong></div>
+      <div class="m-stat"><span>Fecha de Lost / Shortage</span><strong id="m-fecha-lost" style="color:#60A5FA;">—</strong></div>
       <div class="m-stat"><span>Qty Inicial Total</span><strong id="m-qty-ini">0</strong></div>
       <div class="m-stat"><span>Qty Pending Total</span><strong id="m-qty-pend">0</strong></div>
       <div class="m-stat"><span>USD Pending Total</span><strong id="m-usd-pend" style="color:#FFE600;">$0.00</strong></div>
@@ -1367,10 +1433,12 @@
         <table>
           <thead>
             <tr>
+              <th>Proceso</th>
               <th>Semana</th>
               <th>Aging</th>
               <th>Issue (Movimientos)</th>
-              <th>Inbound</th>
+              <th>IS (Orig/Dest)</th>
+              <th>Destino</th>
               <th>SKU</th>
               <th>Título</th>
               <th class="num-right">Qty Pend</th>
@@ -1494,7 +1562,7 @@
 
 <script>
 const DASHBOARD_API_URL = "https://pending-lost-api.abraham-velazquezvelazquez.workers.dev";
-const LOCAL_CACHE_KEY = "lp_pending_lost_cache_v7";
+const LOCAL_CACHE_KEY = "lp_pending_lost_shortage_cache_v8";
 const ANALYST_STORAGE_KEY = "lp_analista_activo";
 
 const OPCIONES_ANALISIS = [
@@ -1524,13 +1592,14 @@ const OPCIONES_RESPONSABLE = [
 ];
 
 const CONFIG_FILTROS = [
+  { campo: "proceso",           etiqueta: "Proceso",           tipo: "multi" },
+  { campo: "destino",           etiqueta: "Destino",           tipo: "multi" },
   { campo: "semanaLost",        etiqueta: "Semana Lost",       tipo: "multi" },
   { campo: "hv",                etiqueta: "Categoría HV",      tipo: "multi" },
   { campo: "rango",             etiqueta: "Rango USD",         tipo: "multi" },
   { campo: "analisis",          etiqueta: "Análisis",          tipo: "multi" },
   { campo: "aging",             etiqueta: "Aging (Mayor $)",   tipo: "multi" },
   { campo: "semanaPago",        etiqueta: "Semana Pago",       tipo: "multi" },
-  { campo: "semanaSeguimiento", etiqueta: "Sem. Seguimiento",  tipo: "multi" },
   { campo: "fechaValidacion",   etiqueta: "Fecha Seguimiento", tipo: "date"  },
   { campo: "seguimiento",       etiqueta: "Seguimiento",       tipo: "multi" }
 ];
@@ -1541,13 +1610,14 @@ let busquedasWMS = [];
 const busquedasEnFiltros = {};
 
 const estadoFiltros = {
+  proceso: new Set(),
+  destino: new Set(),
   semanaLost: new Set(),
   hv: new Set(),
   rango: new Set(),
   analisis: new Set(),
   aging: new Set(),
   semanaPago: new Set(),
-  semanaSeguimiento: new Set(),
   fechaValidacion: new Set(),
   seguimiento: new Set()
 };
@@ -1613,20 +1683,55 @@ function urlWmsSku(sku) {
   return `https://wms.adminml.com/reports/skus/${encodeURIComponent(sku)}`;
 }
 function urlWmsMuTransfer(sku, ubicacion) {
-  return `https://wms.adminml.com/reports/mu-in-transfer?last_updated_from=2026-01-01&last_updated_to=2026-12-31&inventory_id=${encodeURIComponent(sku || "")}&transfer_unit_container_id=${encodeURIComponent(ubicacion || "")}`;
+  const ubiParam = ubicacion && ubicacion !== "-" ? ubicacion : "";
+  return `https://wms.adminml.com/reports/mu-in-transfer?last_updated_from=2026-01-01&last_updated_to=2026-12-31&inventory_id=${encodeURIComponent(sku || "")}&transfer_unit_container_id=${encodeURIComponent(ubiParam)}`;
 }
 function urlWmsInbound(inbound) {
   return `https://wms.adminml.com/reports/inbound-shipment/${encodeURIComponent(inbound)}`;
 }
 function urlWmsInconsistencies(sku, ubicacion) {
-  return `https://wms.adminml.com/reports/inconsistencies?inventory_id=${encodeURIComponent(sku || "")}&site_id=MLM&date_to=2027-01-01T05%3A59%3A00.000%2B00%3A00&date_from=2026-01-01T06%3A00%3A00.000%2B00%3A00&sort=date_last_updated_desc&address_id=${encodeURIComponent(ubicacion || "")}`;
+  const ubiParam = ubicacion && ubicacion !== "-" ? ubicacion : "";
+  return `https://wms.adminml.com/reports/inconsistencies?inventory_id=${encodeURIComponent(sku || "")}&site_id=MLM&date_to=2027-01-01T05%3A59%3A00.000%2B00%3A00&date_from=2026-01-01T06%3A00%3A00.000%2B00%3A00&sort=date_last_updated_desc&address_id=${encodeURIComponent(ubiParam)}`;
 }
 function urlWmsMovements(sku, ubicacion) {
-  return `https://wms.adminml.com/reports/movements?limit=50&sort=date_desc&offset=0&date_from=2026-09-01&date_to=2026-12-31&inventory_id=${encodeURIComponent(sku || "")}&storage_id=${encodeURIComponent(ubicacion || "")}`;
+  const ubiParam = ubicacion && ubicacion !== "-" ? ubicacion : "";
+  return `https://wms.adminml.com/reports/movements?limit=50&sort=date_desc&offset=0&date_from=2026-09-01&date_to=2026-12-31&inventory_id=${encodeURIComponent(sku || "")}&storage_id=${encodeURIComponent(ubiParam)}`;
 }
 
 /* =========================================================================
-   BUSCADOR INTELIGENTE ESTILO WMS (MELI / MU / ISSUE / IS)
+   SELECTOR RÁPIDO DE PROCESO (TODOS / LOST / SHORTAGE)
+   ========================================================================= */
+function seleccionarProcesoRapido(proc) {
+  estadoFiltros.proceso.clear();
+  if (proc !== "TODOS") {
+    estadoFiltros.proceso.add(proc);
+  }
+  actualizarBotonesProcesoRapido();
+  renderizarOpcionesDeUnFiltro("proceso");
+  aplicarFiltros();
+}
+
+function actualizarBotonesProcesoRapido() {
+  const btnAll = document.getElementById("tab-proc-all");
+  const btnLost = document.getElementById("tab-proc-lost");
+  const btnShort = document.getElementById("tab-proc-shortage");
+  if (!btnAll || !btnLost || !btnShort) return;
+
+  btnAll.className = "proc-tab";
+  btnLost.className = "proc-tab";
+  btnShort.className = "proc-tab";
+
+  if (estadoFiltros.proceso.size === 0 || estadoFiltros.proceso.size === 2) {
+    btnAll.classList.add("active-all");
+  } else if (estadoFiltros.proceso.has("LOST")) {
+    btnLost.classList.add("active-lost");
+  } else if (estadoFiltros.proceso.has("SHORTAGE")) {
+    btnShort.classList.add("active-shortage");
+  }
+}
+
+/* =========================================================================
+   BUSCADOR INTELIGENTE ESTILO WMS (MELI / MU / ISSUE / IS / DESTINO)
    ========================================================================= */
 function actualizarPlaceholderBusqueda() {
   const tipo = document.getElementById("wms-search-type").value;
@@ -1635,7 +1740,8 @@ function actualizarPlaceholderBusqueda() {
     sku: "Ingresa un Código ML (Ej: JNCL08085)",
     ubicacion: "Ingresa una Ubicación / MU (Ej: MU-TT-FF-4D8-E56)",
     issue: "Ingresa un número de Issue (Ej: 20000018903769)",
-    inbound: "Ingresa un número de IS / Inbound (Ej: 80673292)"
+    inbound: "Ingresa un número de IS Origen o IS Destino",
+    destino: "Ingresa un Site Destino (Ej: MXJC01, MXNL01, MXCD02)"
   };
   input.placeholder = placeholders[tipo] || "Ingresa valor a buscar...";
   input.focus();
@@ -1657,7 +1763,8 @@ function ejecutarBusquedaWMS() {
     sku: "Código ML",
     ubicacion: "MU",
     issue: "Issue",
-    inbound: "IS"
+    inbound: "IS",
+    destino: "Destino"
   };
 
   const yaExiste = busquedasWMS.some(b => b.tipo === tipo && b.valor === valorRaw);
@@ -1710,6 +1817,9 @@ function hidratarRegistros(lista) {
     return lista.map(r => {
       const analisis = r[21] || "";
       const agingRaw = r[2] || "";
+      const proceso = r[30] || "LOST";
+      const destino = r[31] || "-";
+      const ubicacion = proceso === "SHORTAGE" ? "-" : (r[7] || "-");
       return {
         semanaLost: r[0] || "",
         aging: Number(r[1]) || 0,
@@ -1718,7 +1828,7 @@ function hidratarRegistros(lista) {
         inbound: r[4] || "",
         sku: r[5] || "",
         titulo: r[6] || "",
-        ubicacion: r[7] || "",
+        ubicacion,
         qtyInicial: Number(r[8]) || 0,
         hv: r[9] || "",
         usdInicial: Number(r[10]) || 0,
@@ -1741,6 +1851,9 @@ function hidratarRegistros(lista) {
         derivado: r[27] || "",
         determinacionCCM: r[28] || "",
         detallePE: r[29] || "",
+        proceso,
+        destino,
+        ticketCG: r[32] || "",
         analisisNorm: analisis || "Sin análisis",
         agingStr: agingRaw !== "" ? String(Math.round(Number(r[1]) || 0)) : ""
       };
@@ -1788,11 +1901,11 @@ async function cargarDatos(forzarRefresh = false) {
 
   if (!yaMostroCache) {
     overlay.style.display = "flex";
-    subtext.textContent = "Descargando registros desde Google Sheets...";
+    subtext.textContent = "Descargando registros desde LOST y SHORTAGE...";
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 20000);
+  const timeoutId = setTimeout(() => controller.abort(), 25000);
 
   try {
     const endpoint = forzarRefresh ? `${DASHBOARD_API_URL}?refresh=1` : DASHBOARD_API_URL;
@@ -1810,13 +1923,15 @@ async function cargarDatos(forzarRefresh = false) {
     }
 
     const hora = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+    const cLost = rawRegistros.filter(r => r.proceso === "LOST").length;
+    const cShort = rawRegistros.filter(r => r.proceso === "SHORTAGE").length;
     document.getElementById("last-sync").textContent =
-      `Conectado a hoja Seguimiento • ${rawRegistros.length.toLocaleString("es-MX")} registros • Actualizado a las ${hora}`;
+      `LOST: ${cLost.toLocaleString("es-MX")} | SHORTAGE: ${cShort.toLocaleString("es-MX")} • Actualizado a las ${hora}`;
 
   } catch (err) {
     clearTimeout(timeoutId);
     const msg = err.name === "AbortError"
-      ? "La conexión tardó más de 20 segundos. Presiona 'Actualizar Datos' para reintentar."
+      ? "La conexión tardó más de 25 segundos. Presiona 'Actualizar Datos' para reintentar."
       : err.message;
     if (!yaMostroCache) {
       alert("⚠️ Aviso de carga: " + msg);
@@ -1992,6 +2107,10 @@ function alternarValorFiltro(campo, valor) {
     setActual.add(valor);
   }
 
+  if (campo === "proceso") {
+    actualizarBotonesProcesoRapido();
+  }
+
   if (campo === "fechaValidacion") {
     const inputDate = document.getElementById("input-date-fechaValidacion");
     if (inputDate) {
@@ -2013,6 +2132,7 @@ function limpiarTodosLosFiltros() {
 
   busquedasWMS = [];
   document.getElementById("wms-search-input").value = "";
+  actualizarBotonesProcesoRapido();
   renderizarChipsBusquedaWMS();
   poblarOpcionesMultifiltros();
   aplicarFiltros();
@@ -2059,13 +2179,14 @@ function actualizarIndicadoresDeFiltro() {
   const pillsBar = document.getElementById("active-pills-bar");
   const pillsList = document.getElementById("pills-list");
   const nombresBonitos = {
+    proceso: "Proceso",
+    destino: "Destino",
     semanaLost: "Semana Lost",
     hv: "HV",
     rango: "Rango USD",
     analisis: "Análisis",
     aging: "Aging (días)",
     semanaPago: "Semana Pago",
-    semanaSeguimiento: "Sem. Seguimiento",
     fechaValidacion: "Fecha Seguimiento",
     seguimiento: "Seguimiento"
   };
@@ -2101,13 +2222,14 @@ function aplicarFiltros() {
       if (!coincideBusqueda) return false;
     }
 
+    if (estadoFiltros.proceso.size > 0 && !estadoFiltros.proceso.has(r.proceso)) return false;
+    if (estadoFiltros.destino.size > 0 && !estadoFiltros.destino.has(r.destino)) return false;
     if (estadoFiltros.semanaLost.size > 0 && !estadoFiltros.semanaLost.has(r.semanaLost)) return false;
     if (estadoFiltros.hv.size > 0 && !estadoFiltros.hv.has(r.hv)) return false;
     if (estadoFiltros.rango.size > 0 && !estadoFiltros.rango.has(r.rango)) return false;
     if (estadoFiltros.analisis.size > 0 && !estadoFiltros.analisis.has(r.analisisNorm)) return false;
     if (estadoFiltros.aging.size > 0 && !estadoFiltros.aging.has(r.agingStr)) return false;
     if (estadoFiltros.semanaPago.size > 0 && !estadoFiltros.semanaPago.has(r.semanaPago)) return false;
-    if (estadoFiltros.semanaSeguimiento.size > 0 && !estadoFiltros.semanaSeguimiento.has(r.semanaSeguimiento)) return false;
     if (estadoFiltros.fechaValidacion.size > 0 && !estadoFiltros.fechaValidacion.has(r.fechaValidacion)) return false;
     if (estadoFiltros.seguimiento.size > 0 && !estadoFiltros.seguimiento.has(r.seguimiento)) return false;
     return true;
@@ -2168,7 +2290,7 @@ function renderizarTablaProductividad() {
       };
     }
     agrupado[clave].conteo++;
-    if (r.ubicacion) agrupado[clave].mus.add(r.ubicacion);
+    if (r.ubicacion && r.ubicacion !== "-") agrupado[clave].mus.add(r.ubicacion);
     agrupado[clave].pzs += r.qtyPending;
     agrupado[clave].usd += r.usdPending;
   }
@@ -2415,7 +2537,7 @@ function renderizarTodasLasGraficas() {
     if (!r.semanaLost) continue;
     mapSemUsd[r.semanaLost] = (mapSemUsd[r.semanaLost] || 0) + r.usdInicial;
     if (!mapSemMus[r.semanaLost]) mapSemMus[r.semanaLost] = new Set();
-    if (r.ubicacion) mapSemMus[r.semanaLost].add(r.ubicacion);
+    if (r.ubicacion && r.ubicacion !== "-") mapSemMus[r.semanaLost].add(r.ubicacion);
   }
   const semanasLost = Object.keys(mapSemUsd).sort();
 
@@ -2446,10 +2568,9 @@ function renderizarTodasLasGraficas() {
 }
 
 /* =========================================================================
-   TABLAS Y MODAL DE DETALLE (TODOS LOS RESULTADOS + TOTALES Y CONTEO)
+   TABLAS Y MODAL DE DETALLE (LOST + SHORTAGE)
    ========================================================================= */
 function renderizarTablas() {
-  // TODOS los resultados pendientes ordenados de mayor a menor USD Pending (sin límite de Top 25)
   const todosRelevantes = [...registrosFiltrados]
     .filter(r => r.usdPending > 0)
     .sort((a, b) => b.usdPending - a.usdPending);
@@ -2474,23 +2595,52 @@ function renderizarTablas() {
   const maxUsdRel = totalResultados > 0 ? todosRelevantes[0].usdPending : 1;
   document.getElementById("tbody-relevante").innerHTML = todosRelevantes.map(r => {
     const alpha = Math.max(0.12, (r.usdPending / maxUsdRel) * 0.65).toFixed(2);
-    const linkIssue = r.issue ? `<a href="${urlWmsMovements(r.sku, r.ubicacion)}" target="_blank" rel="noopener" class="wms-link-issue" onclick="event.stopPropagation()" title="Ver Movimientos en WMS">${r.issue}</a>` : "—";
-    const linkSku = r.sku ? `<a href="${urlWmsSku(r.sku)}" target="_blank" rel="noopener" class="wms-link-sku" onclick="event.stopPropagation()" title="Ver SKU en WMS">${r.sku}</a>` : "—";
-    const linkUbi = r.ubicacion ? `<a href="${urlWmsMuTransfer(r.sku, r.ubicacion)}" target="_blank" rel="noopener" class="wms-link" onclick="event.stopPropagation()" title="Ver MU in Transfer en WMS">${r.ubicacion}</a>` : "—";
+    const esShortage = r.proceso === "SHORTAGE";
+
+    const badgeProceso = esShortage
+      ? `<span class="badge-proceso-shortage">SHORTAGE</span>`
+      : `<span class="badge-proceso-lost">LOST</span>`;
+
+    const linkIssue = r.issue
+      ? `<a href="${urlWmsMovements(r.sku, r.ubicacion)}" target="_blank" rel="noopener" class="wms-link-issue" onclick="event.stopPropagation()" title="Ver Movimientos en WMS">${r.issue}</a>`
+      : "—";
+    const linkInbound = r.inbound
+      ? `<a href="${urlWmsInbound(r.inbound)}" target="_blank" rel="noopener" class="wms-link" onclick="event.stopPropagation()" title="${esShortage ? "IS Destino" : "IS Origen"}">${r.inbound}</a>`
+      : "—";
+    const linkSku = r.sku
+      ? `<a href="${urlWmsSku(r.sku)}" target="_blank" rel="noopener" class="wms-link-sku" onclick="event.stopPropagation()" title="Ver SKU en WMS">${r.sku}</a>`
+      : "—";
+
+    const celdaUbicacion = (!esShortage && r.ubicacion && r.ubicacion !== "-")
+      ? `<a href="${urlWmsMuTransfer(r.sku, r.ubicacion)}" target="_blank" rel="noopener" class="wms-link" onclick="event.stopPropagation()" title="Ver MU in Transfer en WMS">${r.ubicacion}</a>`
+      : `<span style="color:#64748B;">-</span>`;
+
+    const celdaDestino = (esShortage && r.destino && r.destino !== "-")
+      ? `<span class="badge-destino">${r.destino}</span>`
+      : `<span style="color:#64748B;">-</span>`;
+
     const respBadge = r.responsable ? `<span class="analyst-pill">${r.responsable}</span>` : "—";
 
+    // Al hacer clic en fila: si es LOST con MU abre el Tote; si es SHORTAGE abre directamente ese registro
+    const accionClick = (!esShortage && r.ubicacion && r.ubicacion !== "-")
+      ? `abrirDetalleTote('${r.ubicacion.replace(/'/g, "\\'")}', 'LOST')`
+      : `abrirDetalleFilaUnica('${r.proceso}', ${r.rowNumber})`;
+
     return `
-      <tr class="clickable-tote" onclick="abrirDetalleTote('${r.ubicacion.replace(/'/g, "\\'")}')">
+      <tr class="clickable-tote" onclick="${accionClick}">
+        <td>${badgeProceso}</td>
         <td><strong>${r.agingRaw}</strong></td>
         <td>${linkIssue}</td>
+        <td>${linkInbound}</td>
         <td>${linkSku}</td>
-        <td style="max-width:230px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${r.titulo}">${r.titulo}</td>
-        <td>${linkUbi}</td>
+        <td style="max-width:210px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${r.titulo}">${r.titulo}</td>
+        <td>${celdaUbicacion}</td>
+        <td>${celdaDestino}</td>
         <td class="num-right">${r.qtyPending.toLocaleString("es-MX")}</td>
         <td class="num-right" style="background:rgba(239, 68, 68, ${alpha});">$${r.usdPending.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         <td>${r.hv || "—"}</td>
         <td>${respBadge}</td>
-        <td style="max-width:210px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${r.comentarios}">${r.comentarios || "—"}</td>
+        <td style="max-width:190px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${r.comentarios}">${r.comentarios || "—"}</td>
         <td>${r.analisisNorm}</td>
         <td class="num-right">${r.piezasIndebidas.toLocaleString("es-MX")}</td>
       </tr>
@@ -2499,18 +2649,19 @@ function renderizarTablas() {
 
   document.getElementById("tfoot-relevante").innerHTML = totalResultados > 0 ? `
     <tr>
-      <td colspan="5" style="color:#FFE600;">TOTAL (${textoConteo})</td>
+      <td colspan="8" style="color:#FFE600;">TOTAL (${textoConteo})</td>
       <td class="num-right">${sumaQtyRel.toLocaleString("es-MX")}</td>
       <td class="num-right" style="color:#FFE600;">$${sumaUsdRel.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
       <td colspan="5"></td>
     </tr>
   ` : "";
 
+  // Tablas de Totes (solo registros de LOST que tienen ubicación MU)
   const mapPerdidos = {};
   const mapLocalizados = {};
 
   for (const r of registrosFiltrados) {
-    if (!r.ubicacion) continue;
+    if (r.proceso === "SHORTAGE" || !r.ubicacion || r.ubicacion === "-") continue;
     const anNorm = r.analisis.trim().toUpperCase();
     const esPerdido = (anNorm === "" || anNorm === "SEGUIMIENTO CCM");
 
@@ -2534,7 +2685,7 @@ function renderizarTablas() {
     totPerdPend += t.qtyPending;
     const alpha = Math.max(0.15, (t.usdPending / maxPerd) * 0.7).toFixed(2);
     return `
-      <tr class="clickable-tote" onclick="abrirDetalleTote('${t.ubicacion.replace(/'/g, "\\'")}')">
+      <tr class="clickable-tote" onclick="abrirDetalleTote('${t.ubicacion.replace(/'/g, "\\'")}', 'LOST')">
         <td><span class="tote-link">${t.ubicacion}</span></td>
         <td class="num-right" style="background:rgba(220, 38, 38, ${alpha});">$${t.usdPending.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         <td class="num-right">${t.qtyInicial.toLocaleString("es-MX")}</td>
@@ -2560,7 +2711,7 @@ function renderizarTablas() {
     totLocPend += t.qtyPending;
     const alpha = Math.max(0.15, (t.usdPending / maxLoc) * 0.7).toFixed(2);
     return `
-      <tr class="clickable-tote" onclick="abrirDetalleTote('${t.ubicacion.replace(/'/g, "\\'")}')">
+      <tr class="clickable-tote" onclick="abrirDetalleTote('${t.ubicacion.replace(/'/g, "\\'")}', 'LOST')">
         <td><span class="tote-link">${t.ubicacion}</span></td>
         <td class="num-right" style="background:rgba(59, 130, 246, ${alpha});">$${t.usdPending.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         <td class="num-right">${t.qtyInicial.toLocaleString("es-MX")}</td>
@@ -2579,30 +2730,41 @@ function renderizarTablas() {
   ` : "";
 }
 
-function abrirInfoExtra(rowNumber, tipo) {
-  const reg = rawRegistros.find(r => r.rowNumber === rowNumber);
+function abrirInfoExtra(proceso, rowNumber, tipo) {
+  const reg = rawRegistros.find(r => r.proceso === proceso && r.rowNumber === rowNumber);
   if (!reg) return;
 
   if (tipo === "CCM") {
-    document.getElementById("modal-extra-titulo").textContent = `Determinación CCM — Issue ${reg.issue || "S/N"}`;
-    document.getElementById("modal-extra-subtitulo").textContent = `Ubicación: ${reg.ubicacion} • Derivado: ${reg.derivado || "No especificado"}`;
+    document.getElementById("modal-extra-titulo").textContent = `Determinación CCM — Issue ${reg.issue || "S/N"} (${reg.proceso})`;
+    document.getElementById("modal-extra-subtitulo").textContent = `Ubicación: ${reg.ubicacion} • Destino: ${reg.destino} • Derivado: ${reg.derivado || "No especificado"}`;
     document.getElementById("modal-extra-contenido").textContent = reg.determinacionCCM || "Sin determinación registrada.";
   } else if (tipo === "PE") {
     document.getElementById("modal-extra-titulo").textContent = `Detalle PE (Entrega / Inconsistencia / Folio) — Issue ${reg.issue || "S/N"}`;
-    document.getElementById("modal-extra-subtitulo").textContent = `SKU: ${reg.sku} • Ubicación: ${reg.ubicacion}`;
+    document.getElementById("modal-extra-subtitulo").textContent = `SKU: ${reg.sku} • Ubicación: ${reg.ubicacion} • Destino: ${reg.destino}`;
     document.getElementById("modal-extra-contenido").textContent = reg.detallePE || "Sin detalle PE registrado.";
   } else if (tipo === "CONC") {
     document.getElementById("modal-extra-titulo").textContent = `Conciliación Global (Aging / Site / Tipo / Piezas) — Issue ${reg.issue || "S/N"}`;
-    document.getElementById("modal-extra-subtitulo").textContent = `SKU: ${reg.sku} • Ubicación: ${reg.ubicacion}`;
+    document.getElementById("modal-extra-subtitulo").textContent = `SKU: ${reg.sku} • Ubicación: ${reg.ubicacion} • Destino: ${reg.destino}`;
     document.getElementById("modal-extra-contenido").textContent = reg.conciliacionGlobal || "Sin conciliación global registrada.";
   }
 
   document.getElementById("modal-info-extra").style.display = "flex";
 }
 
-function abrirDetalleTote(ubicacion) {
-  if (!ubicacion) return;
-  const items = registrosFiltrados.filter(r => r.ubicacion === ubicacion);
+function abrirDetalleTote(ubicacion, proceso = "LOST") {
+  if (!ubicacion || ubicacion === "-") return;
+  const items = registrosFiltrados.filter(r => r.proceso === proceso && r.ubicacion === ubicacion);
+  renderizarModalItems(items, ubicacion, true);
+}
+
+function abrirDetalleFilaUnica(proceso, rowNumber) {
+  const item = registrosFiltrados.find(r => r.proceso === proceso && r.rowNumber === rowNumber);
+  if (!item) return;
+  const titulo = `Issue ${item.issue || "S/N"} (${item.proceso} • Destino: ${item.destino})`;
+  renderizarModalItems([item], titulo, false);
+}
+
+function renderizarModalItems(items, tituloCabecera, esToteConMu) {
   const analistaGlobal = document.getElementById("analista-activo").value;
 
   let sumIni = 0, sumPend = 0, sumUsd = 0;
@@ -2617,14 +2779,18 @@ function abrirDetalleTote(ubicacion) {
 
   const fechaLostTexto = fechasLostSet.size > 0 ? [...fechasLostSet].join(" / ") : "—";
 
-  const primerSku = items.length > 0 && items[0].sku ? items[0].sku : "";
-  const urlMuHeader = urlWmsMuTransfer(primerSku, ubicacion);
-  document.getElementById("modal-tote-titulo").innerHTML = `
-    Detalle y Seguimiento de Tote: 
-    <a href="${urlMuHeader}" target="_blank" rel="noopener" class="wms-link-mu-header" title="Abrir MU in Transfer en WMS AdminML">
-      ${ubicacion} ↗
-    </a>
-  `;
+  if (esToteConMu) {
+    const primerSku = items.length > 0 && items[0].sku ? items[0].sku : "";
+    const urlMuHeader = urlWmsMuTransfer(primerSku, tituloCabecera);
+    document.getElementById("modal-tote-titulo").innerHTML = `
+      Detalle y Seguimiento de Tote: 
+      <a href="${urlMuHeader}" target="_blank" rel="noopener" class="wms-link-mu-header" title="Abrir MU in Transfer en WMS AdminML">
+        ${tituloCabecera} ↗
+      </a>
+    `;
+  } else {
+    document.getElementById("modal-tote-titulo").textContent = `Detalle y Seguimiento: ${tituloCabecera}`;
+  }
 
   document.getElementById("m-total-lineas").textContent = items.length;
   document.getElementById("m-fecha-lost").textContent = fechaLostTexto;
@@ -2633,6 +2799,13 @@ function abrirDetalleTote(ubicacion) {
   document.getElementById("m-usd-pend").textContent = "$" + sumUsd.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   document.getElementById("tbody-modal-detalle").innerHTML = items.map(it => {
+    const esShortage = it.proceso === "SHORTAGE";
+    const rowUid = `${it.proceso}-${it.rowNumber}`;
+
+    const badgeProceso = esShortage
+      ? `<span class="badge-proceso-shortage">SHORTAGE</span>`
+      : `<span class="badge-proceso-lost">LOST</span>`;
+
     const linkIssue = it.issue
       ? `<a href="${urlWmsMovements(it.sku, it.ubicacion)}" target="_blank" rel="noopener" class="wms-link-issue" title="Ver Movimientos en WMS">${it.issue}</a>`
       : "—";
@@ -2643,6 +2816,10 @@ function abrirDetalleTote(ubicacion) {
       ? `<a href="${urlWmsSku(it.sku)}" target="_blank" rel="noopener" class="wms-link-sku">${it.sku}</a>`
       : "—";
 
+    const celdaDestino = (esShortage && it.destino && it.destino !== "-")
+      ? `<span class="badge-destino">${it.destino}</span>`
+      : `<span style="color:#64748B;">-</span>`;
+
     const textoStatus = it.status ? it.status : "Ver WMS";
     const claseExtraStatus = it.status ? "" : " sin-estatus";
     const linkStatus = (it.sku || it.ubicacion)
@@ -2650,11 +2827,11 @@ function abrirDetalleTote(ubicacion) {
       : "—";
 
     const conciliacionHtml = it.conciliacionGlobal
-      ? `<button type="button" class="btn-mini-conc" onclick="abrirInfoExtra(${it.rowNumber}, 'CONC')">📊 Piezas para CG</button>`
+      ? `<button type="button" class="btn-mini-conc" onclick="abrirInfoExtra('${it.proceso}', ${it.rowNumber}, 'CONC')">📊 Piezas para CG</button>`
       : "—";
 
     const detallePeHtml = it.detallePE
-      ? `<button type="button" class="btn-mini-pe" onclick="abrirInfoExtra(${it.rowNumber}, 'PE')">📦 Ver piezas localizadas</button>`
+      ? `<button type="button" class="btn-mini-pe" onclick="abrirInfoExtra('${it.proceso}', ${it.rowNumber}, 'PE')">📦 Ver piezas localizadas</button>`
       : "—";
 
     const esDerivadoSi = it.derivado.toUpperCase() === "SI";
@@ -2662,7 +2839,7 @@ function abrirDetalleTote(ubicacion) {
       ? `<span class="${esDerivadoSi ? "badge-derivado-si" : "badge-derivado-no"}">Derivado: ${it.derivado}</span>`
       : `<span class="badge-derivado-no">Sin derivar</span>`;
     const btnCcmHtml = it.determinacionCCM
-      ? `<br><button type="button" class="btn-mini-info" onclick="abrirInfoExtra(${it.rowNumber}, 'CCM')">👁️ Ver determinación</button>`
+      ? `<br><button type="button" class="btn-mini-info" onclick="abrirInfoExtra('${it.proceso}', ${it.rowNumber}, 'CCM')">👁️ Ver determinación</button>`
       : "";
 
     const respActual = it.responsable || analistaGlobal || "";
@@ -2673,11 +2850,13 @@ function abrirDetalleTote(ubicacion) {
       OPCIONES_ANALISIS.map(op => `<option value="${op}" ${it.analisis === op ? "selected" : ""}>${op}</option>`).join("");
 
     return `
-      <tr id="row-edit-${it.rowNumber}">
+      <tr id="row-edit-${rowUid}">
+        <td>${badgeProceso}</td>
         <td>${it.semanaLost}</td>
         <td><strong>${it.agingRaw}</strong></td>
         <td>${linkIssue}</td>
         <td>${linkInbound}</td>
+        <td>${celdaDestino}</td>
         <td>${linkSku}</td>
         <td style="min-width:170px;">${it.titulo}</td>
         <td class="num-right">${it.qtyPending.toLocaleString("es-MX")}</td>
@@ -2686,28 +2865,28 @@ function abrirDetalleTote(ubicacion) {
         <td>${detallePeHtml}</td>
         <td style="white-space:nowrap;">${badgeDerivado}${btnCcmHtml}</td>
         <td>${linkStatus}</td>
-        <td id="cell-fecha-${it.rowNumber}" style="white-space:nowrap; font-size:11.5px; color:#CBD5E1;">
+        <td id="cell-fecha-${rowUid}" style="white-space:nowrap; font-size:11.5px; color:#CBD5E1;">
           ${it.fechaValidacion || "—"}<br>
           <span style="font-size:10px; color:#94A3B8;">${it.semanaSeguimiento || ""}</span>
         </td>
         <td>
-          <select id="sel-resp-${it.rowNumber}" class="edit-select">
+          <select id="sel-resp-${rowUid}" class="edit-select">
             ${opcionesRespHtml}
           </select>
         </td>
         <td>
-          <textarea id="txt-comm-${it.rowNumber}" class="edit-comment" placeholder="Escribe seguimiento aquí...">${it.comentarios}</textarea>
+          <textarea id="txt-comm-${rowUid}" class="edit-comment" placeholder="Escribe seguimiento aquí...">${it.comentarios}</textarea>
         </td>
         <td>
-          <select id="sel-an-${it.rowNumber}" class="edit-select" style="min-width:175px;">
+          <select id="sel-an-${rowUid}" class="edit-select" style="min-width:175px;">
             ${opcionesAnHtml}
           </select>
         </td>
         <td>
-          <button type="button" id="btn-save-${it.rowNumber}" class="btn-save-row" onclick="guardarCambiosFila(${it.rowNumber})">
+          <button type="button" id="btn-save-${rowUid}" class="btn-save-row" onclick="guardarCambiosFila('${it.proceso}', ${it.rowNumber})">
             💾 Guardar
           </button>
-          <span id="msg-save-${it.rowNumber}" class="save-feedback"></span>
+          <span id="msg-save-${rowUid}" class="save-feedback"></span>
         </td>
       </tr>
     `;
@@ -2716,15 +2895,16 @@ function abrirDetalleTote(ubicacion) {
   document.getElementById("modal-tote").style.display = "flex";
 }
 
-async function guardarCambiosFila(rowNumber) {
-  const reg = rawRegistros.find(r => r.rowNumber === rowNumber);
+async function guardarCambiosFila(proceso, rowNumber) {
+  const reg = rawRegistros.find(r => r.proceso === proceso && r.rowNumber === rowNumber);
   if (!reg) return;
 
-  const responsable = document.getElementById(`sel-resp-${rowNumber}`).value;
-  const comentarios = document.getElementById(`txt-comm-${rowNumber}`).value.trim();
-  const analisis = document.getElementById(`sel-an-${rowNumber}`).value;
-  const btn = document.getElementById(`btn-save-${rowNumber}`);
-  const msgEl = document.getElementById(`msg-save-${rowNumber}`);
+  const rowUid = `${proceso}-${rowNumber}`;
+  const responsable = document.getElementById(`sel-resp-${rowUid}`).value;
+  const comentarios = document.getElementById(`txt-comm-${rowUid}`).value.trim();
+  const analisis = document.getElementById(`sel-an-${rowUid}`).value;
+  const btn = document.getElementById(`btn-save-${rowUid}`);
+  const msgEl = document.getElementById(`msg-save-${rowUid}`);
 
   const comentarioCambio = comentarios !== reg.comentarios && comentarios !== "";
   const fechaValidacion = obtenerFechaHoyDDMMYYYY();
@@ -2738,6 +2918,7 @@ async function guardarCambiosFila(rowNumber) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        proceso,
         rowNumber,
         responsable,
         comentarios,
@@ -2757,7 +2938,7 @@ async function guardarCambiosFila(rowNumber) {
 
     if (comentarioCambio) {
       reg.fechaValidacion = fechaValidacion;
-      document.getElementById(`cell-fecha-${rowNumber}`).innerHTML = `
+      document.getElementById(`cell-fecha-${rowUid}`).innerHTML = `
         <strong style="color:#6EE7B7;">${fechaValidacion}</strong><br>
         <span style="font-size:10px; color:#94A3B8;">${reg.semanaSeguimiento || ""}</span>
       `;
@@ -2768,7 +2949,7 @@ async function guardarCambiosFila(rowNumber) {
     aplicarFiltros();
 
     btn.textContent = "✅ Guardado";
-    msgEl.textContent = comentarioCambio ? `Fecha act: ${fechaValidacion}` : "Actualizado en Sheets";
+    msgEl.textContent = comentarioCambio ? `Fecha act: ${fechaValidacion}` : `Guardado en ${proceso}`;
     setTimeout(() => {
       btn.disabled = false;
       btn.textContent = "💾 Guardar";
@@ -3067,6 +3248,7 @@ function abrirModalReporte() {
     alto: 310
   });
 
+  const procesoTexto = estadoFiltros.proceso.size === 1 ? [...estadoFiltros.proceso][0] : "LOST & SHORTAGE";
   const periodosActivos = estadoFiltros.semanaLost.size > 0
     ? [...estadoFiltros.semanaLost].join(", ")
     : "Acumulado General";
@@ -3075,12 +3257,12 @@ function abrirModalReporte() {
     <div style="font-family: Arial, Helvetica, sans-serif; color: #1E293B; max-width: 820px; line-height: 1.6;">
       <div style="background:#1B365D; color:#FFFFFF; padding:18px 22px; border-radius:8px; border-bottom:5px solid #FFE600; margin-bottom:18px;">
         <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#FFE600; font-weight:bold;">🛡️ Loss Prevention • Receiving Center MXRC03</div>
-        <div style="font-size:20px; font-weight:bold; margin-top:3px;">Reporte Ejecutivo: Pending Lost MWH (${periodosActivos})</div>
+        <div style="font-size:20px; font-weight:bold; margin-top:3px;">Reporte Ejecutivo: Pending ${procesoTexto} MWH (${periodosActivos})</div>
       </div>
 
       <p style="margin:0 0 12px 0; font-size:14px;">¡Buen día, equipo! 👋</p>
       <p style="margin:0 0 16px 0; font-size:14px;">
-        Les comparto el <strong>análisis detallado actualizado</strong> sobre la generación de <strong>LOST</strong> en los agings con mayor impacto en <strong>MXRC03</strong>, el cual asciende a un <strong>monto total pendiente de <em>${fmtCorreoUSD(totalUsdPend)}</em></strong> (equivalente a <em>${totalPzsPend.toLocaleString("es-MX")} piezas pendientes</em>).
+        Les comparto el <strong>análisis detallado actualizado</strong> sobre la generación de <strong>${procesoTexto}</strong> en los agings con mayor impacto en <strong>MXRC03</strong>, el cual asciende a un <strong>monto total pendiente de <em>${fmtCorreoUSD(totalUsdPend)}</em></strong> (equivalente a <em>${totalPzsPend.toLocaleString("es-MX")} piezas pendientes</em>).
       </p>
 
       <div style="border:1px solid #CBD5E1; border-radius:8px; padding:8px; background:#FFFFFF; margin-bottom:24px; text-align:center;">
@@ -3190,7 +3372,7 @@ function abrirModalReporte() {
 
   document.getElementById("email-html-render").innerHTML = htmlCorreo;
 
-  const asunto = encodeURIComponent(`Seguimiento Pending Lost MWH - MXRC03 (${periodosActivos})`);
+  const asunto = encodeURIComponent(`Seguimiento Pending ${procesoTexto} MWH - MXRC03 (${periodosActivos})`);
   const textoPlano = document.getElementById("email-html-render").innerText;
   const cuerpo = encodeURIComponent(textoPlano);
   document.getElementById("link-abrir-gmail").href = `https://mail.google.com/mail/?view=cm&fs=1&su=${asunto}&body=${cuerpo}`;
